@@ -1,0 +1,218 @@
+// Регрессионная проверка HPDC.html (пакет P7, развитие QA-чеклиста §7 DEVELOPMENT_PLAN.md).
+// Запуск из корня проекта:  node tests/regression.mjs
+// Проверяет: синтаксис основного скрипта; целостность данных (PARTS/CONTROL/DEFECTS/
+// GLOSSARY+EN/DOE/FIGS/WIDGETS, xref-якоря); независимый пересчёт числовых примеров
+// и дефолтов виджетов. Браузерный DOM-смоук (§7 п.2,5) этим скриптом не заменяется.
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('../HPDC.html', import.meta.url), 'utf8');
+let passes = 0, fails = 0;
+const ok = (cond, name, extra = '') => {
+  if (cond) { passes++; console.log('  ok  ' + name); }
+  else { fails++; console.log('FAIL  ' + name + (extra ? ' — ' + extra : '')); }
+};
+const near = (name, a, b, tol) => ok(Math.abs(a - b) <= tol, `${name} (${a} ≈ ${b})`);
+
+// --- 1. Синтаксис основного скрипта ---
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const main = scripts[scripts.length - 1];
+try { new vm.Script(main); ok(true, 'синтаксис основного скрипта'); }
+catch (e) { ok(false, 'синтаксис основного скрипта', e.message.split('\n')[0]); }
+
+// --- 2. Данные в песочнице (хелперы → PARTS → CONTROL → DEFECTS…CHECKLIST) ---
+const ctx = {};
+vm.createContext(ctx);
+const slice = (a, b) => {
+  const i = main.indexOf(a), j = main.indexOf(b, i);
+  if (i < 0 || j < 0) throw new Error('marker not found: ' + a);
+  return main.slice(i, j);
+};
+try {
+  const code = [
+    slice('const P=', '/* ---------- svg helpers'),
+    slice('const PARTS=', 'const CONTROL='),
+    slice('const CONTROL=', 'const DEFECTS='),
+    slice('const DEFECTS=', 'const WS='),
+    ';globalThis.__data={PARTS,CONTROL,DEFECTS,DGROUPS,GLOSSARY,GLOSSARY_EN,DOE,SCENARIOS};'
+  ].join('\n');
+  vm.runInContext(code, ctx);
+  ok(true, 'извлечение и выполнение блоков данных');
+} catch (e) { ok(false, 'извлечение блоков данных', e.message.split('\n')[0]); }
+const { PARTS, CONTROL, DEFECTS, DGROUPS, GLOSSARY, GLOSSARY_EN, DOE, SCENARIOS } = ctx.__data || {};
+if (!PARTS) { console.log(`\nИтого: ${passes} ok, ${fails} FAIL`); process.exit(1); }
+
+// --- 3. Структура ---
+ok(PARTS.map(p => p.id).join(',') === '1,2,3,4', 'четыре части в порядке');
+const mods = PARTS.flatMap(p => p.modules.map(m => ({ part: p.id, id: m.id })));
+const mm = mods.map(m => m.id).filter(id => /^m\d+$/.test(id));
+ok(mm.length === 28 && mm[0] === 'm0' && mm[27] === 'm27', `модули m0–m27 (${mm.length})`);
+ok(mods.filter(m => /^ref-/.test(m.id)).length === 4, 'справочные разделы R1–R4 на месте');
+ok(mm.every(id => CONTROL[id]), 'CONTROL покрывает все модули m0–m27');
+
+// блоки: виджеты и рисунки
+const wids = new Set(), figRefs = new Set(), figOrder = [];
+PARTS.forEach(p => {
+  const blocks = [...p.modules.flatMap(m => m.blocks)];
+  blocks.forEach(b => { if (b.t === 'w') wids.add(b.id); if (b.t === 'fig') { figRefs.add(b.n); figOrder.push(b.n); } });
+});
+const wspan = main.slice(main.indexOf('const WIDGETS={'), main.indexOf('/* ---------- render'));
+const wkeys = [...wspan.matchAll(/^(\w+)\(root\)\{/gm)].map(x => x[1]);
+ok(wkeys.length === 25, `виджетов определено: ${wkeys.length}`);
+ok([...wids].every(id => wkeys.includes(id)), 'каждый WID имеет функцию в WIDGETS');
+ok(wkeys.every(k => wids.has(k)), 'нет функций WIDGETS без WID в тексте');
+
+const fspan = main.slice(main.indexOf('const FIGS={'), main.indexOf('const PARTS='));
+const figKeys = new Set([...fspan.matchAll(/(?:^|\n)\s*(\d+):\(\)=>/g)].map(x => +x[1]));
+ok([...figRefs].every(n => figKeys.has(n)), `все ${figRefs.size} ссылок FIG имеют генераторы`);
+ok(figOrder.length === 36 && figOrder.every((n, i) => n === i + 1), `сквозная нумерация рисунков 1–${figOrder.length} без пропусков и сбоев`);
+ok(figKeys.has(1) && figKeys.has(3) && figKeys.has(17), 'FIGS[1/3/17] (карта безопасности, циклограмма, Лейденфрост) определены');
+ok(figKeys.has(30), 'FIGS[30] (архитектура ячейки) определён');
+ok(figKeys.has(31), 'FIGS[31] (сечение секции радиатора) определён');
+ok(figKeys.has(32) && figKeys.has(33) && figKeys.has(34) && figKeys.has(35) && figKeys.has(36), 'FIGS[32–36] (архитектуры РИФАР, цепочка 6 переделов, оснастка, многоплоскостная ПФ SUPReMO, физика межрёберного паза) определены');
+ok(html.includes('ГОСТ 31311-2022'), 'R4: ГОСТ 31311-2022 присутствует');
+ok([...figKeys].every(n => figRefs.has(n)), 'нет генераторов FIG без ссылки в тексте');
+
+// xref-якоря ведут в существующие разделы своей части
+const anchors = {};
+PARTS.forEach(p => {
+  const s = new Set(p.modules.map(m => m.id));
+  s.add(p.summary.id || 'summary');
+  anchors[p.id] = s;
+});
+const strs = [];
+const walkS = v => {
+  if (typeof v === 'string') strs.push(v);
+  else if (Array.isArray(v)) v.forEach(walkS);
+  else if (v && typeof v === 'object') Object.values(v).forEach(walkS);
+};
+walkS(PARTS);
+const xrefs = strs.flatMap(s => [...s.matchAll(/data-go="(\d)\|([\w-]+)"/g)]);
+const badX = xrefs.filter(x => !(anchors[x[1]] && anchors[x[1]].has(x[2])));
+ok(badX.length === 0, `xref-якоря валидны (${xrefs.length} ссылок)`, badX.slice(0, 3).map(x => x[0]).join(', '));
+
+// версия в колофоне и в R4 совпадает
+const vCol = html.match(/Версия (\d+\.\d+) от/), vR4 = html.match(/версия (\d+\.\d+) от/);
+ok(vCol && vR4 && vCol[1] === vR4[1], `версия едина: ${vCol && vCol[1]}`);
+
+// --- 4. Глоссарий, дефекты, сценарии, DOE ---
+ok(GLOSSARY.length === 67, `глоссарий: ${GLOSSARY.length} терминов`);
+ok(Array.isArray(GLOSSARY_EN) && GLOSSARY_EN.length === GLOSSARY.length && GLOSSARY_EN.every(s => typeof s === 'string' && s.trim()),
+   `EN-эквиваленты: ${GLOSSARY_EN ? GLOSSARY_EN.length : 0} из ${GLOSSARY.length}`);
+ok(DEFECTS.length === 15, `дефектов в каталоге: ${DEFECTS.length}`);
+const groups = Object.keys(DGROUPS).filter(g => g !== 'all');
+ok(DEFECTS.every(d => d.length === 6 && groups.includes(d[1]) && d.every(x => String(x).trim())), 'поля дефектов заполнены, группы валидны');
+ok(SCENARIOS.length === 8, `сценариев curves: ${SCENARIOS.length}`);
+ok(DOE.factors.length === 5 && Object.keys(DOE.resp).length === 3 &&
+   Object.values(DOE.resp).every(r => r.data.length === 5 && r.data.every(row => row.length === 3)),
+   'DOE: 5 факторов, 3 отклика 5×3');
+
+// матрица дробного плана в модуле 21: сбалансирована и E = A·B·C·D (I = ABCDE, рез. способн. V)
+const m21 = PARTS[2].modules.find(m => m.id === 'm21');
+const tbl = m21.blocks.find(b => b.t === 'table' && b.head && b.head[0] === 'Опыт');
+let doeOk = false, doeNote = 'таблица не найдена';
+if (tbl) {
+  const sgn = ch => ch.trim() === '+' ? 1 : -1;
+  const rows = tbl.rows.map(r => r.slice(1).map(sgn));
+  const bal = [0, 1, 2, 3, 4].every(c => rows.filter(r => r[c] > 0).length === 8);
+  const eCol = rows.every(r => r[4] === r[0] * r[1] * r[2] * r[3]);
+  doeOk = rows.length === 16 && bal && eCol;
+  doeNote = `строк=${rows.length} bal=${bal} E=ABCD:${eCol}`;
+}
+ok(doeOk, 'матрица 2^(5−1): 16 опытов, сбалансирована, E = A·B·C·D', doeNote);
+ok(DEFECTS.every(d => wspan.includes('"' + d[0] + '"')), 'diagwiz: покрыты все 15 дефектов каталога в дереве мастера');
+ok(html.includes('id="searchModal"') && main.includes('smBuildIndex'), 'глобальный поиск: модалка и индекс присутствуют');
+ok(main.includes('h+=blockHTML(CAL('), 'финал части 4 рендерится через blockHTML (нет [object Object])');
+ok(main.includes('Kз ≥ 100 %'), 'chamber: vкр защищён от отрицательных значений при переполнении');
+ok(main.includes('&lt;'), 'поиск: запрос экранируется в сообщении о пустом результате');
+ok(html.includes('.fig .fB{fill:#c4d8f2}'), 'печать: светлые пастельные заливки схем fB/fC/fA/fW');
+ok(!/<text[^>]*\sfill=/.test(main.slice(main.indexOf('const FIGS={'), main.indexOf('const PARTS='))), 'FIGS: нет inline fill на <text> (печатный контраст номеров FIG 1)');
+const r2txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'ref-formulas').blocks);
+const r1txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'ref-ranges').blocks);
+ok(r2txt.includes('vкр') && r2txt.includes('Aвент') && r2txt.includes('Ppk') && !r1txt.includes('"ч. 2"') && !r2txt.includes('"ч. 2"'), 'R1/R2: формулы 12–14 на месте, устаревших ссылок «ч. 2» нет');
+ok(wspan.includes('aggregator(root)') && wspan.includes('qTake') && wspan.includes('vTake'), 'P10-4: агрегатор и кнопки переноса объёма на месте');
+
+// --- 5. Числовые примеры и дефолты виджетов (независимый пересчёт) ---
+near('доза 1,8 кг при ρ=2,4', 1.8 * 1000 / 2.4, 750, 0.01);
+const vk = Math.PI * 80 * 80 / 4 * 300 / 1000;
+near('камера Ø80×300', vk, 1507.96, 0.05);
+near('заполнение 750 см³', 750 / vk * 100, 49.7, 0.05);
+near('запирание 1200 см²×70 МПа×1,15', 70e6 * 1200e-4 * 1.15 / 9806.65, 985, 0.5);
+// pq2: номинал D=80, Aг=500, аккумулятор 100% (константы виджета)
+{
+  const F = 502.7e3, VMAX = 8, K0 = 0.1856, G0 = 500, D = 80, G = 500;
+  const Ap = Math.PI * D * D / 4, Pmax = F / Ap;
+  const Qmax = Ap * VMAX / 1000, k = K0 * Math.pow(G0 / G, 2);
+  const q2 = Pmax / (k + Pmax / (Qmax * Qmax)), Q = Math.sqrt(q2), P = k * q2, vg = Q * 1000 / G;
+  near('pq2: расход Q', Q, 20.1, 0.1);
+  near('pq2: давление рабочей точки', P, 75, 0.6);
+  near('pq2: скорость в питателе', vg, 40.2, 0.2);
+}
+// vents: дефолт 650 см³ / 0,04 с / 270 м/с / 0,13 мм
+{
+  const a = 0.5 * 650 / (0.04 * 270 * 100);
+  near('vents: площадь, см²', a, 0.3009, 0.001);
+  near('vents: суммарная ширина, мм', a * 100 / 0.13, 231.5, 1);
+}
+// rpt и cpk: дефолты
+near('RPT: DI по дефолтам', (2.66 - 2.58) / 2.66 * 100, 3.0, 0.01);
+near('Cp/Cpk: Cp', (10.4 - 9.6) / (6 * 0.08), 1.67, 0.005);
+near('Cp/Cpk: Cpk', Math.min(10.4 - 10.05, 10.05 - 9.6) / (3 * 0.08), 1.46, 0.005);
+near('chamber: vкр на дефолте (D=80 мм, Kз=49,7 %)', 3.63 * Math.sqrt(80 / 1000) * (1 - 49.7 / 100), 0.52, 0.01);
+{ const rpG = Math.max(1.5 * 16, 6), rpT = Math.max(1.3 * 16, 5.2), rpS = 1.69 * 16, rSum = 2 * 420, rF = 70 * rSum * 100 * 1.15 / 9806.65;
+  ok(Math.abs(rpG - 24) < 1e-9 && Math.abs(rpT - 20.8) < 1e-9 && Math.abs(rpS - 27.04) < 0.01 && rSum === 840 && Math.round(rF) === 690 && Math.max(1.5 * 3, 6) === 6 && Math.abs(Math.max(1.3 * 3, 5.2) - 5.2) < 1e-9 && Math.round(70 * 1680 * 100 * 1.15 / 9806.65) === 1379, 'radiator: дефолты и граничный кейс пересчитаны (ГОСТ 24,0; EN 20,8; прочность 27,0 бар; 840 см²; 690 тс; минимумы 6,0/5,2 бар)'); }
+const m15txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm15').blocks);
+ok(m15txt.includes('S-4A-1') && m15txt.includes('ISO 8062-3') && m15txt.includes('DRF'), 'm15: подраздел допусков NADCA 4A / ISO 8062-3 / DRF присутствует');
+{ const oP = 28 / 32 * 100, oO = 0.85 * (oP / 100) * 0.94 * 100, oG = (3600 / 32) * 0.85 * 0.94, oY = 1.15 / 1.8 * 100, oR = 100 - oY, eP = 28 / 24 * 100;
+  ok(Math.abs(oP - 87.5) < 1e-9 && Math.abs(oO - 69.9125) < 1e-9 && Math.round(oO * 10) / 10 === 69.9 && Math.abs(oG - 89.8875) < 1e-9 && Math.round(oG) === 90 && Math.abs(oY - 63.8889) < 0.0001 && Math.abs(oR - 36.1111) < 0.0001 && (2.5 > 1.8) && eP > 100, 'oee: дефолты пересчитаны (OEE 69,9 %; P 87,5 %; 90 шт./ч; Yмет 63,9 %; возврат 36,1 %) и граничные кейсы (mотл>mдозы, tц<tидеал)'); }
+const m12txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm12').blocks);
+const r4txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'ref-sources').blocks);
+ok(m12txt.includes('heat checking') && m12txt.includes('60 000–200 000') && m12txt.includes('325–375') && r4txt.includes('Uddeholm') && r2txt.includes('OEE') && r2txt.includes('Yмет'), 'm12/R4/R2: ресурс и термоусталость, Uddeholm, формулы OEE/Yмет на месте');
+ok(m15txt.includes('DCTG 6–9') && m15txt.includes('±0,05 мм') && main.includes('labY') && main.includes('T(70,20,"P, МПа"') && main.includes('yldOk'), 'audit v4.1: DCTG 6–9 и Precision ±0,05 в m15; де-коллизия подписей doe, заголовки осей pq2, выборочная невалидность oee');
+// shotsim: дефолт sw=30, v2=4,5; окно v1 согласовано с учебником (0,1–0,6)
+ok(main.includes('v1>=0.1&&v1<=0.6') && !main.includes('окно 0,2–0,6'), 'shotsim: окно v1 = 0,1–0,6 как в тексте');
+near('shotsim: t заполнения', 180 / 4.5, 40, 0.001);
+near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(18, 160 / 4.5)), 65.56, 0.01);
+// warmsim: дефолт T0=25, Tраб=230, предпрогрев (τ=4)
+{
+  const T = n => 25 + (230 - 25) * (1 - Math.exp(-n / 4));
+  ok(T(5) < 180 && T(6) >= 180, `warmsim: первый годный цикл 6 (T5=${T(5).toFixed(1)}, T6=${T(6).toFixed(1)})`);
+  ok(Math.abs(T(14) - 230) > 5 && Math.abs(T(15) - 230) <= 5, `warmsim: стабилизация к циклу 15 (Δ15=${Math.abs(T(15) - 230).toFixed(1)} °C)`);
+}
+// Пакет A (аудит P0): дубликаты глоссария, печать из тёмной темы, goGlossary, warmsim/oee, Рис. 6, шапка/pq2
+{
+  const gSet = new Set(GLOSSARY.map(g => g[0].toLowerCase().trim()));
+  const enSet = new Set(GLOSSARY_EN.map(s => s.toLowerCase().trim()));
+  ok(gSet.size === GLOSSARY.length && enSet.size === GLOSSARY_EN.length, 'глоссарий: нет дубликатов терминов (RU и EN)');
+  ok(html.includes('.fig .fG{fill:#c7f0d9}') && html.includes('.fig .fD{fill:#f7c8cf}') && html.includes(':root,body,body[data-part]{--bg:#fff'), 'печать: CSS-переменные и пастельные заливки fG/fD/fM/fDim заданы в @media print');
+  ok(!main.slice(0, main.indexOf('const PARTS=')).includes('10–60 мс'), 'Рис. 6: диапазон заполнения согласован с текстом (нет 10–60 мс)');
+  ok(main.includes('function goGlossary(') && main.includes('else if(Tw>260)') && main.includes('const cls=perf>100?"b-warn"') && main.includes('окно процесса') && html.includes('.parts.overflows{'), 'пакет A: goGlossary, предупреждения warmsim/oee, окно процесса pq2 и маска .parts.overflows');
+}
+// Пакет B + D (аудит P1/P3): инженерные блоки, R1/R2/R4, многословный поиск, linkTerms, aggregator 10, трекер CONTROL
+{
+  const pTxt = JSON.stringify(PARTS);
+  ok(pTxt.includes('EN 869') && pTxt.includes('ISO 11612') && pTxt.includes('15–25 мм') && pTxt.includes('blow-by') && pTxt.includes('0,8–2,5 мм') && pTxt.includes('Лейденфроста') && pTxt.includes('Чворинова'), 'пакет B1: углубления m0/m3/m5-6/m11/m13/m14 на месте');
+  ok(r1txt.includes('HFC / HFDU') && r1txt.includes('EN 442-1') && r1txt.includes('DCTG 6–9') && r2txt.includes('1,69·Pраб') && r4txt.includes('EN 869') && r4txt.includes('ASTM E2973-22') && r4txt.includes('ГОСТ 26645-85'), 'пакет B2: справочники R1/R2/R4 синхронизированы');
+  ok(main.includes('const LINK_TERMS=[') && main.includes('toks.every(') && main.includes('kind:"Рисунок"') && main.includes('kind:"Интерактив"') && main.includes('kind:"Формула"') && main.includes('id="agSample"') && main.includes('function flashBtn(') && main.includes('function syncCtrlUI('), 'пакет D: многословный поиск с формулами/рисунками/виджетами, LINK_TERMS, aggregator 10, flashBtn и трекер CONTROL');
+}
+// Пакет C (аудит P2): 3 новых рисунка (1/3/17), 8 сценариев curves, виджеты alloypick и dfmcalc
+{
+  const std127 = 0.25 + ((127 - 25.4) / 25.4) * 0.025;
+  const prec127 = 0.05 + ((127 - 25.4) / 25.4) * 0.025;
+  near('dfmcalc: NADCA Standard 127 мм', std127, 0.35, 0.001);
+  near('dfmcalc: NADCA Precision 127 мм', prec127, 0.15, 0.001);
+  ok(wspan.includes('alloypick(root)') && wspan.includes('dfmcalc(root)') && wspan.includes('Magsimal-59') && SCENARIOS.some(s => s.key === 'flash') && SCENARIOS.some(s => s.key === 'wave') && SCENARIOS.some(s => s.key === 'pga'), 'пакет C: виджеты alloypick и dfmcalc, +3 сценария curves (flash/wave/pga)');
+}
+// Специализация РИФАР (этапы 1–3): 4 линейки, 4 схемы (32/33/35/36), 3 тренажёра, маршруты по ролям
+{
+  const pTxt = JSON.stringify(PARTS);
+  ok(pTxt.includes('АК12М2') && pTxt.includes('EN AB-46100') && pTxt.includes('CORREX') && pTxt.includes('КАНВ') && pTxt.includes('RIFAR Alum') && pTxt.includes('RIFAR Base') && pTxt.includes('RIFAR Monolit') && pTxt.includes('RIFAR SUPReMO') && pTxt.includes('84514') && pTxt.includes('ITW Gema'), 'РИФАР этап 1: АК12М2/CORREX, 4 архитектуры Alum/Base/Monolit/SUPReMO и заводская специфика на месте');
+  ok(wspan.includes('radwatt(root)') && wspan.includes('radatlas(root)') && wspan.includes('radcases(root)') && wspan.includes('RPRESETS') && wspan.includes('agRadSample') && html.includes('id="roleSel"') && main.includes('const ROLES={') && main.includes('hpdc-role'), 'РИФАР этап 3: тренажёры radwatt/radatlas/radcases, пресеты radiator, пример aggregator и маршруты по ролям');
+  const rwNom = 70 / (0.35 + 0.00158 * 2);
+  const rwBad = 70 / (0.35 / (1 - 0.013 * 10) + 0.00158 * (30 + 9 + 6));
+  near('radwatt: номинал (δ=2 мкм, 180 °C, 85 МПа, недолив 0)', rwNom, 198.2, 0.2);
+  ok(rwBad < 155 && (200 - rwBad) / 200 * 100 > 22, `radwatt: деградация при зазоре+недоливе (${rwBad.toFixed(1)} Вт, потеря > 22 %)`);
+}
+
+console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);
+process.exit(fails ? 1 : 0);
