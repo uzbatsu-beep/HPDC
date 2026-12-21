@@ -212,6 +212,19 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
   const rwBad = 70 / (0.35 / (1 - 0.013 * 10) + 0.00158 * (30 + 9 + 6));
   near('radwatt: номинал (δ=2 мкм, 180 °C, 85 МПа, недолив 0)', rwNom, 198.2, 0.2);
   ok(rwBad < 155 && (200 - rwBad) / 200 * 100 > 22, `radwatt: деградация при зазоре+недоливе (${rwBad.toFixed(1)} Вт, потеря > 22 %)`);
+  const m27txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'm27').blocks);
+  ok(m27txt.includes('1,42 кг') && m27txt.includes('1,84 кг') && m27txt.includes('2,10 кг') && m27txt.includes('191 Вт') && m27txt.includes('ECOBUILD') && m27txt.includes('pH 8,3–9,2') && m27txt.includes('4,7 Вт/(м·К)') && m27txt.includes('Fe₂Al₅') && !wspan.includes('196 Вт') && !fspan.includes('196 Вт'), 'Этап 1 сверки (РИФАР 2025–2026 + 4 статьи): точные массы/мощности, полубиметалл Base, pH 8,3–9,2, λ/пористость и Fe₂Al₅');
+  const m3txt = JSON.stringify(PARTS[0].modules.find(m => m.id === 'm3').blocks);
+  const m22txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'm22').blocks);
+  const m24txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'm24').blocks);
+  ok(m3txt.includes('680–710 °C') && m3txt.includes('92–115 Вт/(м·К)') && m22txt.includes('400 °C / 0,5 ч') && m22txt.includes('Gomes et al.') && m24txt.includes('Aural-5') && wspan.includes('680–710 °C'), 'Этап 2 сверки (Rheinfelden Silafont-36 + Gomes 2024 + Cantú-Fernández 2024): заливка 680–710 °C, T5/T6/T7, Aural-5 F');
+  const m2txt = JSON.stringify(PARTS[0].modules.find(m => m.id === 'm2').blocks);
+  const m4txt = JSON.stringify(PARTS[0].modules.find(m => m.id === 'm4').blocks);
+  const m7txt = JSON.stringify(PARTS[0].modules.find(m => m.id === 'm7').blocks);
+  const m8txt = JSON.stringify(PARTS[0].modules.find(m => m.id === 'm8').blocks);
+  const m13txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm13').blocks);
+  const m14txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm14').blocks);
+  ok(m2txt.includes('18/16/13') && m2txt.includes('ISO 4406') && m4txt.includes('Mg₃N₂') && m4txt.includes('Bogdanoff') && m7txt.includes('Kohlstädt') && m8txt.includes('6,8 %') && m8txt.includes('~75 %') && m12txt.includes('Cool-Spray') && m13txt.includes('Cuadrado') && m14txt.includes('1,4 с') && vCol[1] === '4.3', 'Этап 3 сверки и v4.3: ISO 4406, Ar/N₂ бифильмы, 3D CFD vкр, вакуум/усталость, Cool-Spray, Лейденфрост, Kowalczyk');
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);
