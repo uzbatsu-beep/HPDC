@@ -1,0 +1,44 @@
+name: PR CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Regression
+        run: node tests/regression.mjs
+      - name: Offline P1 browser tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          git cat-file -e "${BASE_SHA}^{commit}"
+          if [[ ! -f tests/p1_browser.py ]]; then
+            if git cat-file -e "${BASE_SHA}:tests/p1_browser.py" 2>/dev/null; then
+              echo "::error::The P1 browser suite was removed."
+              exit 1
+            fi
+            echo "::notice::Neither base nor head contains the P1 browser suite; Node regressions only."
+            exit 0
+          fi
+          test -s tests/p1_browser.py
+          python3 -m venv "$RUNNER_TEMP/hpdc-pr"
+          py="$RUNNER_TEMP/hpdc-pr/bin/python"
+          "$py" -m pip install 'playwright==1.62.0'
+          "$py" -m playwright install --with-deps --only-shell chromium
+          "$py" tests/p1_browser.py
