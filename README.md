@@ -74,3 +74,9 @@ python tools/format_parts.py
 1. В настройках репозитория на GitHub откройте **Settings → Pages → Source: GitHub Actions**.
 2. В редакторе Google Sites откройте вкладку **Страницы → `+` → Встроить всю страницу (Full page embed)**.
 3. Вставьте ссылку `https://uzbatsu-beep.github.io/HPDC/` и опубликуйте сайт.
+
+## Лицензии
+
+© 2026 uzbatsu-beep. Программный код — [MIT](LICENSES/MIT.txt). Учебные материалы — [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ru). Предприятия могут бесплатно обучать собственных сотрудников, в том числе в закрытой системе обучения. Продажа курсов с этими материалами не разрешена.
+
+[Границы лицензий, разрешение для предприятий и условия для сторонних материалов](LICENSE.md)
