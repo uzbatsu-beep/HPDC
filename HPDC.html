@@ -292,7 +292,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .check-group h4{font:700 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);margin-bottom:8px}
 .check-item{display:flex;gap:11px;align-items:flex-start;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.15s;font-size:13px}
 .check-item:hover{background:var(--s2)}
-.check-item input{display:none}
+.check-item input{position:absolute;width:1px;height:1px;margin:0;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.check-item input:focus-visible + .cbox{outline:2px solid var(--ink);outline-offset:3px}
 .cbox{flex-shrink:0;width:19px;height:19px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;font:700 11px var(--txt);color:transparent;transition:.18s;margin-top:1px}
 .check-item input:checked + .cbox{background:linear-gradient(120deg,var(--acc),var(--acc2));border-color:transparent;color:#0a0d12}
 .check-item input:checked ~ .ctext{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}
@@ -6661,8 +6662,8 @@ root.innerHTML=`<div class="w-grid">${field("Плотность на возду�
 <div class="w-outs">${out("rDI","Индекс плотности DI","%")}${out("rD","Разность ρа − ρв","г/см³")}<div class="w-out"><div class="l">Оценка (учебная шкала)</div><div style="margin-top:7px" id="rB">—</div></div></div>
 <div class="w-note">Учебные ориентиры: малый DI — хорошо дегазированный расплав; рост индекса между плавками указывает на ухудшение дегазации. В ряде методик DI &lt; 1% считают отличным качеством расплава, DI ≥ 10% — плохим. Конкретные пороги задаёт производство по корреляции с дефектами литья.</div>`;
 const calc=()=>{const a=parseFloat($("#rA",root).value),v=parseFloat($("#rV",root).value);WS.rA=a;WS.rV=v;
-if(!(a>0)||!(v>0)){setOut(root,"rDI","—","%");$("#rB",root).innerHTML="—";return;}
-if(v>a){$("#rB",root).innerHTML=`<span class="badge b-warn">ρв должна быть ≤ ρа</span>`;setOut(root,"rDI","0,0","%");setOut(root,"rD",fmt(a-v,2),"г/см³");return;}
+if(!(a>0)||!(v>0)){setOut(root,"rDI","—","%");setOut(root,"rD","—","г/см³");$("#rB",root).innerHTML="—";return;}
+if(v>a){$("#rB",root).innerHTML=`<span class="badge b-warn">ρв должна быть ≤ ρа</span>`;setOut(root,"rDI","—","%");setOut(root,"rD",fmt(a-v,2),"г/см³");return;}
 const di=(a-v)/a*100;setOut(root,"rDI",fmt(di,1),"%");setOut(root,"rD",fmt(a-v,2),"г/см³");
 const diR=Math.round(di*10)/10,b=diR<=3?["b-good","низкий · расплав дегазирован"]:diR<=6?["b-warn","повышенный · вести тренд"]:["b-bad","высокий · проверить дегазацию"];
 $("#rB",root).innerHTML=`<span class="badge ${b[0]}">${b[1]}</span>`;};
@@ -6684,7 +6685,7 @@ root.innerHTML=`<div class="w-grid">${field("Диаметр камеры D","м�
 <div id="cFill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));opacity:.75;transition:width .2s"></div></div>
 <div class="zlabels" style="margin-top:5px"><span>0</span><span>30 %</span><span>40–60 % — ядро</span><span>70 %</span><span>100</span></div><div class="w-note" id="cVkNote"></div>`;
 const calc=()=>{const D=parseFloat($("#cD",root).value),Lp=parseFloat($("#cL",root).value),V=parseFloat($("#cV",root).value);WS.cD=D;WS.cL=Lp;WS.cV=V;
-if(!(D>0&&Lp>0&&V>0)){setOut(root,"cVk","—","см³");setOut(root,"cK","—","%");setOut(root,"cVkr","—","м/с");$("#cVkNote",root).textContent="";return;}
+if(!(D>0&&Lp>0&&V>0)){setOut(root,"cVk","—","см³");setOut(root,"cK","—","%");setOut(root,"cVkr","—","м/с");$("#cVkNote",root).textContent="";$("#cB",root).textContent="—";$("#cFill",root).style.width="0%";return;}
 const vk=Math.PI*D*D/4*Lp/1000,k=V/vk*100;
 setOut(root,"cVk",fmt(vk,0),"см³");setOut(root,"cK",fmt(k,1),"%");
 const vkr=3.63*Math.sqrt(D/1000)*(1-k/100);
@@ -6860,7 +6861,7 @@ const checked=new Set(saved);
 let inner=`<div class="check-progress"><span class="cnt" id="ckCnt"></span><div class="bar"><i id="ckBar"></i></div><button class="mini-btn" id="ckReset">Сбросить отметки</button></div><div class="check-groups">`;
 let idx=0;const total=CHECKLIST.reduce((s,g)=>s+g[1].length,0);
 CHECKLIST.forEach(([gname,items])=>{inner+=`<div class="check-group"><h4>${gname}</h4>`;
-items.forEach(txt=>{const id="ck"+idx;inner+=`<label class="check-item"><input type="checkbox" data-ck="${id}" ${checked.has(id)?"checked":""}><span class="cbox">✓</span><span class="ctext">${txt}</span></label>`;idx++;});
+items.forEach(txt=>{const id="ck"+idx;inner+=`<label class="check-item"><input type="checkbox" data-ck="${id}" ${checked.has(id)?"checked":""}><span class="cbox" aria-hidden="true">✓</span><span class="ctext">${txt}</span></label>`;idx++;});
 inner+="</div>";});
 inner+=`</div><div id="ckDone" style="margin-top:14px"></div><div class="w-note">Перечень учебный; рабочий чек-лист берут из утверждённой инструкции участка и руководства машины. Отметки сохраняются в этом браузере.</div>`;
 root.innerHTML=inner;
@@ -6919,8 +6920,9 @@ $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
 aggregator(root){
 const data=()=>{
 const di=(WS.rA>0&&WS.rV>0&&WS.rV<=WS.rA)?(WS.rA-WS.rV)/WS.rA*100:null;
-const doseV=WS.doseV||WS.cV;
-const kv=(WS.cD>0&&WS.cL>0&&doseV>0)?doseV/(Math.PI*WS.cD*WS.cD/4*WS.cL/1000)*100:null;
+const doseV=WS.doseV; // Модуль 5: рассчитанная доза
+const chamberV=WS.cV; // Модуль 6: фактически введённая или перенесённая доза
+const kv=(WS.cD>0&&WS.cL>0&&chamberV>0)?chamberV/(Math.PI*WS.cD*WS.cD/4*WS.cL/1000)*100:null;
 const vkr=(WS.cD>0&&kv!==null&&kv<100)?3.63*Math.sqrt(WS.cD/1000)*(1-kv/100):null;
 const ventA=(WS.ventsV>0&&WS.ventsT>0&&WS.ventsOut>0)?0.5*WS.ventsV/(WS.ventsT*WS.ventsOut*100):null;
 const clampP=WS.kP||WS.ssP;
@@ -6952,7 +6954,7 @@ const plain=()=>{const d=data();let s="Сводка расчёта режима 
 root.innerHTML=`<div class="w-panel"><h4>Сводка расчёта режима (10 параметров)</h4><div class="kv" id="agRows"></div></div>
 <div class="w-actions"><button class="mini-btn" id="agRefresh">Обновить сводку</button><button class="mini-btn" id="agSample">Заполнить сквозным примером</button><button class="mini-btn" id="agRadSample">Пример: 2-местная форма секции 500 мм</button><button class="mini-btn" id="agCopy">Копировать сводку</button></div>
 <div class="w-panel" style="margin-top:10px"><h4>Текст сводки</h4><div id="agText" style="white-space:pre-wrap;font:600 12px var(--mono);color:var(--body)"></div></div>
-<div class="w-note" id="agNote">Значения берутся из калькуляторов других модулей по текущему состоянию виджетов (включая сохранённые между посещениями). Нажмите «Заполнить сквозным примером» или «Пример: 2-местная форма секции 500 мм», чтобы подставить расчётный кейс во все связанные калькуляторы.</div>`;
+<div class="w-note" id="agNote">Значения берутся из калькуляторов других модулей по текущему состоянию виджетов (включая сохранённые между посещениями). Объём дозы — результат модуля 5; заполнение и критическая скорость — по объёму, введённому или перенесённому в модуль 6. Нажмите «Заполнить сквозным примером» или «Пример: 2-местная форма секции 500 мм», чтобы подставить расчётный кейс во все связанные калькуляторы.</div>`;
 function render(){$("#agRows",root).innerHTML=data().map(r=>`<div class="row"><span class="k">${r[0]}</span><span class="val">${r[1]!==null?r[1]+(r[2]?` <small>${r[2]}</small>`:""):`— (не рассчитано) · ${link(r[3],r[4],r[5])}`}</span></div>`).join("");$("#agText",root).textContent=plain();}
 $("#agRefresh",root).addEventListener("click",render);
 $("#agSample",root).addEventListener("click",()=>{Object.assign(WS,{rA:2.66,rV:2.58,dM:2.04,dR:2.4,doseV:850,cD:80,cL:300,cV:850,ventsV:750,ventsT:0.04,ventsOut:270,ventsD:0.13,kA:1200,kP:70,kK:1.15,kM:1100,qD:80,qG:470,qA:100,qV:750,oeeT:32,oeeTnom:28,oeeAvail:85,oeeQual:94,oeeMpart:1.25,oeeMdose:2.04});saveWS();render();$("#agNote",root).textContent="Подставлены значения сквозного примера модуля 16 (доза 850 см³, камера Ø80×300, Aг = 470 мм², запирание ≈ 985 тс, венты ≈ 0,35 см²).";});
