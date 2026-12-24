@@ -382,6 +382,111 @@ body{background:#fff;color:#111}
 .fig .tInv{fill:#111!important}
 .fig .fB{fill:#c4d8f2}.fig .fC{fill:#cdeef5}.fig .fA{fill:#f3d3a1}.fig .fW{fill:#f3d3a1}.fig .fG{fill:#c7f0d9}.fig .fD{fill:#f7c8cf}.fig .fM{fill:#f5c8dd}.fig .fDim{fill:#d2d6de}
 }
+/* ILL-04. Прокрутка и масштаб ограничены самим рисунком. */
+.figwrap.iFrame{padding:0;min-width:0;background:var(--s1);font:400 1rem/1.5 var(--txt);color:var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+body.light .figwrap.iFrame{background:var(--s1)}
+.iFrame .iBar,.iFrame .iTools,.iFrame .playerTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.iFrame .iBar{padding:8px 14px;border-bottom:1px solid var(--line);color:var(--ink)}
+.iFrame .iBar strong{font:700 1.125rem/1.4 var(--txt)}
+.iFrame .iTools{gap:4px}
+.iFrame button{min-height:44px;min-width:44px;padding:8px 10px;border:1px solid var(--dim);border-radius:8px;color:var(--ink);background:var(--s1);font:700 .89rem/1.25 var(--txt);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.iFrame .iTools button:not([data-scale="0"]){font-size:1.2rem}
+.iFrame button:hover,.iFrame button:focus-visible{border-color:var(--info);color:var(--info)}
+.iFrame button[aria-disabled=true]{color:var(--dim);border-color:var(--line);cursor:default}
+.iFrame :focus{outline:2px solid var(--info);outline-offset:2px}
+.iFrame .iView{max-width:100%;overflow:auto;overscroll-behavior-x:contain;outline-offset:-3px;background:var(--s1);border-radius:6px}
+.iFrame .iArt{margin:auto;min-width:0}
+.iFrame .figcap{margin:0;padding:12px 16px;font:400 .94rem/1.52 var(--txt);text-align:left;color:var(--body);border-top:1px solid var(--line)}
+.iFrame .figcap b{color:var(--ink)}
+.figwrap.iNew{--page:#0a0d12;--s1:#10151d;--s2:#161d28;--s3:#1f2936;--ink:#ece7dd;--body:#c7ccd6;--dim:#a1aec2;--line:#354153;--grid:#212b39;--edge:#97a9c1;--accent:#65dec7;--wash:#183831;--info:#4fb3ff;--cyan:#38c8ff;--warn:#ffb02e;--bad:#ff6677;--ok:#41d98d;--violet:#c07bff;--al:#334859;--backMetal:#1d3448;--highMetal:#46627a;--lowMetal:#233445;--hole:#0a0d12;--liquid:#532f14;--glow:#764119;--air:#152a38;--accentFG:#102322;--guide:#7589a4;--shadow:none;color-scheme:dark}
+body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
+.iFrame.iNew .iArt{min-width:min(100%,620px)}
+.iFrame.iNew:not([data-ill="HP07"]) .iArt{min-width:calc(41rem * var(--iScale,1))}
+.iNew svg.ill{width:100%;height:auto;display:block;font:400 16px var(--txt);color:var(--ink)}
+.iNew .ill text{font-family:var(--txt);letter-spacing:0}
+.iNew .iQuestion{padding:12px 16px;font:400 1rem/1.5 var(--txt);color:var(--body);margin:0}
+.iNew .iLive{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:0 12px 12px;align-items:start}
+.iNew .iBoard,.iNew .iControls{min-width:0}
+.iNew .iLegend{display:flex;align-items:center;flex-wrap:wrap;gap:7px 16px;margin:8px 0;padding:6px 4px;font-size:.9rem}
+.iNew .key{display:inline-flex;align-items:center;gap:6px}
+.iNew .key svg,.iNew button svg{flex:none}
+.iNew .iSummary{background:var(--s2);border-left:3px solid var(--accent);border-radius:4px;padding:12px 14px}
+.iNew .iSummary strong{font:700 1rem/1.45 var(--txt);color:var(--ink)}
+.iNew .iControls{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.iNew .panel{border:1px solid var(--line);border-radius:10px;min-width:0;padding:14px}
+.iNew .panel h3{margin:0 0 10px;font:700 1.025rem/1.4 var(--txt);color:var(--ink)}
+.iNew .panel p,.iNew .iSummary p,.iNew .iLegend p{color:var(--body);font:400 .94rem/1.55 var(--txt);margin:6px 0 0}
+.iNew .panel p.sub{font-size:.875rem;color:var(--dim);border:none;letter-spacing:normal;padding:0;text-transform:none}
+.iNew .panel hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.iNew .seg,.iNew .flat,.iNew .actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.iNew .seg button,.iNew .flat button,.iNew .actions button{flex:1 0 auto;padding:7px 9px}
+.iNew button[aria-pressed=true]{color:var(--accent);background:var(--wash);border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.iNew button.hot{color:var(--accentFG);background:var(--accent);border-color:var(--accent)}
+.iNew .check{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-size:.92rem}
+.iNew .check input{width:20px;height:20px;flex-shrink:0;accent-color:var(--accent)}
+.iNew .inset{max-width:345px;margin:10px auto}
+.iNew .rowVal{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:7px 0;font-size:.94rem}
+.iNew fieldset{margin:0;padding:0;border:0;min-width:0}
+.iNew legend{font-weight:700;font-size:.94rem}
+.iNew .selects{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.iNew .selects label{flex:1;font-size:.9rem}
+.iNew select,.iNew .inputs input{width:100%;min-width:0;min-height:44px;margin:3px 0;background:var(--s1);border:1px solid var(--edge);border-radius:6px;padding:6px;font:400 1rem var(--txt);color:var(--ink)}
+.iNew .result{border-radius:8px;background:var(--wash);color:var(--accent);padding:10px 12px;margin:6px 0 12px;font-size:.94rem}
+.iNew .result b{display:block;font-size:1.36rem}
+.iNew .result.error{background:var(--s2);color:var(--bad)}
+.iNew .inputs{display:grid;grid-template-columns:40px repeat(2,minmax(0,1fr));gap:4px 8px;align-items:center;font-size:.9rem}
+.iNew .inputs b{text-align:center}
+.iNew .inputs input[aria-invalid=true]{border:2px solid var(--bad)}
+.iNew [data-ui="presets"]{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.iNew .iPlayer:not(:empty){border-top:1px solid var(--line);padding:10px 4px}
+.iNew .playerTop{font-size:.91rem}
+.iNew .seek{display:block;width:100%;height:34px;accent-color:var(--accent)}
+.iNew button.phase{width:100%;gap:12px;justify-content:start;text-align:left;margin:3px 0}
+.iNew details{margin:4px 14px 12px;font-size:.925rem}
+.iNew summary{cursor:pointer;min-height:44px;padding:10px 0;color:var(--accent);font-weight:700}
+.iNew .tableFrame{max-width:100%;overflow:auto;margin-top:8px}
+.iNew table{width:100%;min-width:0;border-collapse:collapse;font:400 .9rem/1.4 var(--txt);color:var(--ink)}
+.iNew th,.iNew td,.iNew caption{padding:7px;text-align:left;border-bottom:1px solid var(--line);white-space:normal;overflow-wrap:normal}
+.iNew th,.iNew caption{background:var(--s2);font-weight:700}
+.iNew .iPrint{display:none}
+.iNew input.seek[type=range]{height:38px;background:linear-gradient(var(--accent),var(--accent)) center/100% 5px no-repeat}
+.iNew input.seek[type=range]::-webkit-slider-thumb{border-color:var(--accent);background:var(--s1);box-shadow:none}
+.iNew input.seek[type=range]::-moz-range-thumb{border-color:var(--accent);background:var(--s1)}
+.iNew .iLegend,.iNew .key,.iNew .seg,.iNew .actions,.iNew .flat,.iNew .phase,.iNew .selects,.iNew .check,.iFrame .iTools{gap:0}
+.iNew .key{margin:3px 14px 3px 0}
+.iNew .key svg,.iNew .check input,.iNew .phase span{margin-right:7px}
+.iNew .seg,.iNew .actions,.iNew .flat,.iNew .selects{margin:5px -3px}
+.iNew .seg button,.iNew .actions button,.iNew .flat button,.iNew .selects label{margin:3px}
+.iFrame .iTools button+button{margin-left:4px}
+.iNew .phase span{flex:none}
+.iNew .iControls .inputs b{color:var(--ink)}
+@media (max-width:540px){
+ .iFrame .iBar{padding:8px}
+ .iFrame .figcap,.iNew .iQuestion{padding:10px}
+ .iNew .iLive{padding:0 4px 6px}
+ .iNew .panel{padding:9px}
+ .iNew .seg button,.iNew .actions button{padding:7px 6px}
+ .iNew .iSummary{padding:10px}
+}
+@media print{
+ .iFrame .iTools,.iFrame details,.iFrame .iQuestion{display:none!important}
+ .iFrame .iArt,.iFrame .iView{width:100%!important;min-width:0!important;overflow:visible!important;max-height:none!important}
+ .iFrame .iBar,.iFrame .figcap{padding:6px 9px}
+ .iFrame .iBar strong{font-size:11pt}
+ .iFrame .figcap,.iNew .iPrint,.iNew .iPrint p,.iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{font:400 9.5pt/1.38 var(--txt);color:#111}
+ .iNew .iPrint:not(:empty){display:block;padding:8px}
+ .iNew.has-print .iLive{display:none!important}
+ .iNew .iPrintArt,.iNew .iPrint .tableFrame{break-inside:avoid}
+ .iNew .iPrintArt svg.ill{max-height:102mm;margin:auto}
+ .iNew .iLimit{margin-top:7px}
+ .iNew .iPrint .iSequence{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .iNew .iPrint .iSequence svg.ill{max-height:60mm}
+ .iNew .iPrint p{margin:4px 0}
+ .iNew .iPrint .iLegend{font-size:9pt;margin:0}
+ .iNew .iPrint .tableFrame{overflow:visible}
+ .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
+ body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
+}
 </style>
 </head>
 <body data-part="1">
@@ -510,6 +615,423 @@ b+=CC(608,291,3,"fG")+CC(650,291,3,"fG");
 b+=T(590,330,"• поршень остановлен, pм ↑↑","tD ts","middle")+T(590,346,"• сжатие газовых пор и усадки","tD ts","middle")+T(590,362,"• работает, пока питатель жидкий","tD ts","middle");
 return S(720,388,b);
 }
+/* ILL-04 · HP07 · автономная схема и управление масштабом */
+const ILL=(()=>{
+const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d,useGrouping:false});
+const num=n=>Math.round(n*100)/100,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),lerp=(a,b,u)=>a+(b-a)*u;
+const series=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const marks={plus:'M12 5V19M5 12H19',minus:'M5 12H19',next:'M4 12H20M14 6L20 12 14 18',prev:'M20 12H4M10 6L4 12 10 18',moon:'M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z',sun:'M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6 6M18 18L19 19M5 19L6 18M18 6L19 5M17 12A5 5 0 1 1 7 12A5 5 0 1 1 17 12',mono:'M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 3V21M13 7H19M13 12H21M13 17H19',print:'M6 9V3H18V9M6 17H3V9H21V17H18M6 14H18V21H6ZM17 11.5H18',pause:'M8 5V19M16 5V19',play:'M6 4L19 12 6 20Z',reset:'M4 11A8 8 0 1 1 6 18M4 5V11H10'};
+function icon(k){return '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+marks[k]+'"/></svg>'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=0;
+const st={HP07:{t:0,compare:'motion',fixed:'high'}};
+function col(k){return !k||k==='none'?'none':k.startsWith('url')||k.startsWith('#')||k==='currentColor'?k:'var(--'+k+')'}
+const attrs=(co,sw,fill='none',extra='')=>' fill="'+col(fill)+'" stroke="'+col(co)+'" stroke-width="'+sw+'" '+extra;
+const line=(x,y,u,v,co='edge',sw=1.5,d='',extra='')=>'<line x1="'+num(x)+'" y1="'+num(y)+'" x2="'+num(u)+'" y2="'+num(v)+'"'+attrs(co,sw,'none',(d?'stroke-dasharray="'+d+'" ':'')+extra)+'/>';
+const path=(d,co='edge',sw=1.5,fill='none',extra='')=>'<path d="'+d+'"'+attrs(co,sw,fill,extra)+'/>';
+const rect=(x,y,w,h,fill='none',co='none',sw=1.5,r=0,extra='')=>'<rect x="'+num(x)+'" y="'+num(y)+'" width="'+num(Math.max(0,w))+'" height="'+num(Math.max(0,h))+'" rx="'+r+'"'+attrs(co,sw,fill,extra)+'/>';
+const dot=(x,y,r,fill,co='none',sw=1.5,extra='')=>'<circle cx="'+num(x)+'" cy="'+num(y)+'" r="'+num(r)+'"'+attrs(co,sw,fill,extra)+'/>';
+const oval=(x,y,rx,ry,fill,co='none',sw=1.5)=>'<ellipse cx="'+num(x)+'" cy="'+num(y)+'" rx="'+rx+'" ry="'+ry+'"'+attrs(co,sw,fill)+'/>';
+const poly=(pts,f,co='edge',sw=1.5,extra='')=>path('M'+pts.map(a=>a.map(num).join(' ')).join('L')+'Z',co,sw,f,extra);
+const txt=(x,y,msg,co='ink',size=17,b=0,a='middle',extra='')=>'<text x="'+num(x)+'" y="'+num(y)+'" fill="'+col(co)+'" font-size="'+size+'" text-anchor="'+a+'" font-weight="'+(b?700:400)+'" '+extra+'>'+esc(msg)+'</text>';
+const group=(tr,s,extra='')=>'<g transform="'+tr+'" '+extra+'>'+s+'</g>';
+function arrow(x,y,X,Y,co='info',sw=2.5,len=10,open=false,d=''){
+ const l=Math.hypot(X-x,Y-y),u=(X-x)/l,v=(Y-y)/l,a=X-len*u,b=Y-len*v;
+ const pts=[[a-len*.41*v,b+len*.41*u],[X,Y],[a+len*.41*v,b-len*.41*u]];
+ return line(x,y,open?X:a+u,open?Y:b+v,co,sw,d)+(open?path('M'+pts.map(p=>p.join(' ')).join('L'),co,sw):poly(pts,co,'none'));
+}
+function lead(x,y,X,Y,end,co='edge'){
+ return path('M'+x+' '+y+' L'+X+' '+Y+' H'+end,co,1.5)+dot(x,y,2.7,co);
+}
+function dim(x1,x2,y,t,yn=1){
+ const xm=(x1+x2)/2,tw=t.length*8.9+18;
+ return line(x1,y-9,x1,y+9)+line(x2,y-9,x2,y+9)+arrow(xm,y,x1,y,'edge',1.5,8,true)+arrow(xm,y,x2,y,'edge',1.5,8,true)+rect(xm-tw/2,y-12,tw,24,'s1')+txt(xm,y+6,t,'ink',17,1);
+}
+function badge(x,y,t,k='accent',w=40,h=28,sz=17,shape=0){
+ let bg=shape===2?poly([[x-w/2-3,y],[x-w/2+6,y-h/2],[x+w/2-6,y-h/2],[x+w/2+3,y],[x+w/2-6,y+h/2],[x-w/2+6,y+h/2]],'s1',k,2):rect(x-w/2,y-h/2,w,h,'s1',k,2,shape===1?3:h/2);
+ return bg+txt(x,y+sz*.34,t,k,sz,1);
+}
+function makeDefs(prefix){
+ const h1=path('M-2 2L2 -2M0 8L8 0M6 10L10 6','edge',1),h2=path('M0 0L10 10M-7 0L3 10M3 0L13 10','edge',1);
+ let s=[['al',8,h1],['steel',10,h2],['poly',8,dot(4,4,1.3,'edge')],['brick',18,path('M0 0H18M0 9H18M3 0V9M12 9V18','edge',1.2)],['hatch',6,path('M0 6L6 0','warn',1.6)],['grid',24,path('M0 24V0H24','grid',1.1)]].map(([n,z,d])=>'<pattern patternUnits="userSpaceOnUse" id="'+prefix+n+'" width="'+z+'" height="'+z+'">'+d+'</pattern>').join('');
+ for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
+ return '<defs>'+s+'</defs>'
+}
+function svg(w,h,title,fn,showGrid=false){
+ const id='HP07-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+ return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
+}
+function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
+function panel(title,body){return '<div class="panel"><h3>'+title+'</h3>'+body+'</div>'}
+function check(id,label,on){return '<label class="controlsRow check"><input data-ui="'+id+'" type="checkbox" '+(on?'checked':'')+'>'+label+'</label>'}
+function seg(name,values,selected,label){
+ return '<div class="seg" role="group" aria-label="'+label+'">'+values.map(([id,n])=>'<button type="button" data-choice="'+name+'" data-option="'+id+'" aria-pressed="'+(String(selected)===String(id))+'">'+n+'</button>').join('')+'</div>';
+}
+const say=(head,desc)=>'<strong>'+head+'</strong><p>'+desc+'</p>';
+function rowVal(l,r){return '<div class="rowVal"><span>'+l+'</span><b>'+r+'</b></div>'}
+function table(heading,cols,rows){return '<div class="tableFrame" tabindex="0"><table><caption>'+heading+'</caption><thead><tr>'+cols.map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>i?'<td>'+esc(v)+'</td>':'<th scope="row">'+esc(v)+'</th>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+const hpNames=['Исходное заполнение','До смыкания','Захват воздуха','Результат'];
+function hpConfig(s){
+ if(s.compare==='motion'){
+   const f=s.fixed==='low'?.30:.46;
+   return [{name:'Плавное движение',fill:f,law:'ramp',crest:false},{name:'Резкое движение',fill:f,law:'early',crest:true}];
+ }
+ return [{name:'Большая доза',fill:.46,law:'fixed',crest:false},{name:'Меньшая доза',fill:.30,law:'fixed',crest:true}];
+}
+// Учебное сечение постоянной ширины. Сохраняем площадь заливки, без решения уравнений течения.
+function hpState(scenario,t){
+ const u=clamp(t/3,0,1),N=164,fill=scenario.fill,cr=scenario.crest;
+ const pos=scenario.law==='fixed'?.54*(.1*u+.9*u*u):scenario.law==='early'?(1-fill)*.8*(1-Math.pow(1-u,1.8)):(1-fill)*(.16*u+.84*u*u);
+ const avg=clamp(fill/(1-pos),0,1),phase=clamp((t-.42)/1.55,0,1),amp=phase*phase*(3-2*phase);
+ const pattern=[];
+ for(let i=0;i<=N;i++){
+  const a=i/N,q=.25+.345*u;
+  const crest=cr?amp*(1.12*Math.exp(-Math.pow((a-q)/.153,2))-.15*a):(.38*Math.sin(u*Math.PI*.85))*(1-2*a);
+  pattern.push(crest);
+ }
+ let lo=-2,hi=2;
+ for(let j=0;j<36;j++){
+  const mid=(lo+hi)/2;let sum=0;
+  for(let i=0;i<=N;i++)sum+=clamp(pattern[i]+mid,0,1)*(i===0||i===N?.5:1);
+  if(sum/N<avg)lo=mid;else hi=mid;
+ }
+ const f=pattern.map(v=>avg>.9999999?1:clamp(v+(lo+hi)/2,0,1));
+ const start=f.findIndex(v=>v>=1-1e-10),end=f.lastIndexOf(1);
+ const caught=cr&&start>0&&f.slice(0,start).some(h=>h<.995);
+ const status=caught?'Карман замкнут':avg>.9999999?'Воздух вытеснен':'Выход открыт';
+ return {f,pos,start,end,N,caught,status,avg,vol:(1-pos)*f.reduce((a,b,i)=>a+b*(i===0||i===N?.5:1),0)/N};
+}
+const crossings=new Map();
+function crossing(s){
+ const key=s.compare+s.fixed;if(crossings.has(key))return crossings.get(key);
+ let lo=0,hi=3,sc=hpConfig(s)[1];
+ for(let i=0;i<18;i++){const m=(lo+hi)/2;if(hpState(sc,m).caught)hi=m;else lo=m}
+ crossings.set(key,hi);return hi;
+}
+function hpPanel(s,scene,ix,paint,small,id){
+ const f=hpState(scene,s.t),X=132,r=670,L=r-X,y=79,h=113,Y=y+h,px=X+L*f.pos,len=r-px;
+ const tag=ix===0?'A':'B',risk=f.caught,edge=risk?'bad':'accent';
+ let b='';
+ if(!small)b+=badge(49,31,tag,'accent',36,29,17,1)+txt(80,37,scene.name,'ink',19,1,'start')+
+   txt(757,37,f.status,edge,18,1,'end');
+ else b+=badge(56,30,tag,edge,56,50,33,1)+txt(106,43,scene.name,'ink',32,1,'start');
+ b+=rect(40,y,630,h,'s2')+rect(px,y,len,h,'air');
+ const layer=(x,y,w,h)=>rect(x,y,w,h,'backMetal')+rect(x,y,w,h,paint('steel'),'edge',2);
+ b+=layer(38,y-17,632,17)+layer(38,Y,632,17)+layer(r,y+30,22,h-14);
+ b+=rect(15,y+43,px-35,27,paint('tube'),'edge',2,2);
+ b+=rect(px-47,y+1,47,h-2,paint('tube'),'ink',2.1,4);
+ b+=rect(px-10,y+2,9,h-4,'lowMetal','edge',1.8);
+ b+=rect(px-38,y+2,5,h-4,'s3','edge',1.5);
+ b+=line(X,y-19,X,Y+26,'dim',1.5,'6 4');
+ b+=line(23,y+h/2,px-53,y+h/2,'dim',1.5,'10 3 2 3');
+ if(f.pos<.998&&s.t<2.999)b+=arrow(px-78,y+24,px-18,y+24,'info',3,12);
+ const pts=f.f.map((prop,i)=>[px+i*len/f.N,Y-h*prop]);
+ b+=poly([[px,Y],...pts,[r,Y]],paint('bath'),'warn',1.8,'data-fill="'+ix+'" data-volume="'+f.vol+'"');
+ b+=path('M'+pts.map(a=>a.map(num).join(' ')).join('L'),'warn',2.5);
+ b+=line(px,y,px,Y,'ink',2.2);
+ b+=path('M670 62 H725 V48','edge',2.1)+path('M670 109 H754 V48','edge',2.1);
+ if(f.avg<.99999){
+  const aa=Math.max(px+8,r-40),yy=y+Math.min(14,(1-f.f[f.N])*h*.36);
+  b+=path('M'+num(aa)+' '+num(yy)+' H739 V70','info',2.6)+arrow(739,72,739,49,'info',2.6,10);
+ }
+ if(risk){
+   const cut=pts[f.start][0],back=pts[Math.min(f.N,Math.max(f.end,f.start))][0];
+   b+=poly([[px,y],...pts.slice(0,f.start+1)],'bad','none',0,'fill-opacity=".13" data-pocket="1"');
+   b+=line(cut,y,Math.max(back,cut+3),y,'bad',5);
+   const cx=px+(cut-px)*.41,cy=y+(1-f.f[Math.floor(f.start*.41)])*h*.44;
+   b+=dot(cx,cy,9,'s1','bad',2.3)+line(cx,cy-5,cx,cy+1,'bad',2.8)+dot(cx,cy+4,1.55,'bad');
+ }
+ if(!small){
+   let label=ix===0?'Воздух':'Расплав';
+   if(!risk&&f.avg<.73&&ix===0)b+=txt(r-133,y+24,label,'info',16,1);
+   if(f.avg>.355)b+=rect(px+len*.60-45,Y-29,90,25,'liquid','none',0,3)+txt(px+len*.60,Y-11,'Расплав','ink',16.5,1);
+   b+=dim(X,r,Y+39,'L · исходная длина');
+ }else{
+   b+=txt(400,250,f.status,edge,32,1);
+ }
+ return '<g data-hp="'+ix+'" data-state="'+(risk?'trapped':f.avg>.9999999?'displaced':'open')+'">'+b+'</g>';
+}
+function hpDraw(s,compact=false){
+ const sc=hpConfig(s);
+ return svg(800,550,'Сравнение в камере прессования. '+sc.map(k=>k.name+' — '+hpState(k,s.t).status).join('. '),(p,id)=>hpPanel(s,sc[0],0,p,compact,id)+line(20,269,780,269,'line',1.4)+group('translate(0 277)',hpPanel(s,sc[1],1,p,compact,id)));
+}
+function hpLegend(){
+ return key('Поршень',rect(3,3,20,14,'al','edge',1.5)+rect(18,3,3,14,'edge'))+key('Расплав',rect(2,3,22,14,'glow','warn',1.5))+key('Выход воздуха',arrow(2,10,24,10,'info'))+key('Начало хода',line(13,0,13,20,'dim',2,'6 4'))
+}
+function hpControls(){
+ let s=st.HP07,law=s.compare==='motion';
+ return panel('Меняем один параметр',seg('compare',[['motion','Движение'],['volume','Доза']],s.compare,'Параметр сравнения')+(law?'<fieldset><legend>Общая доза</legend>'+seg('fixed',[['high','Большая'],['low','Меньшая']],s.fixed,'Общая доза')+'</fieldset><p>Один объём в обоих разрезах. Различаются законы движения поршня.</p>':'<p>Поршни проходят один и тот же путь за одно время. Различается начальное заполнение.</p>')+
+ '<div class="flat"><button type="button" data-ui="beforeAir">До захвата</button><button type="button" data-ui="afterAir">После захвата</button></div><p class="sub">Две кнопки показывают соседние кадры в момент замыкания в варианте B.</p><div data-ui="airInset"></div>')+phasePanel('HP07');
+}
+function hpText(s){
+ const sc=hpConfig(s),one=hpState(sc[0],s.t),two=hpState(sc[1],s.t);
+ return say('A · '+one.status+'   /   B · '+two.status,two.caught?'В варианте B гребень коснулся свода. Слева от зоны контакта остался изолированный объём воздуха. Справа воздух ещё может выходить.':'Проследите просвет между металлом и сводом до выхода справа. Пока он непрерывен, воздух в этом сечении не отсечён. Длина L отсчитывается от исходной позиции поршня.');
+}
+function airInset(s){
+ if(Math.abs(s.t-crossing(s))>.0011)return '';
+ const sc=hpConfig(s)[1],state=hpState(sc,s.t),hit=state.caught;
+ const before=airFrame(s,false),after=airFrame(s,true),here=s.t===before||s.t===after;
+ if(!here)return '';
+ const name=hit?'Первый закрытый кадр B':'Последний открытый кадр B';
+ return '<div class="inset"><h3>'+name+'</h3>'+svg(320,86,name+' · зона гребня условно увеличена',p=>{
+  const lineTop=hit?'M0 75C84 75 84 14 140 14H180C229 14 239 75 320 75':'M0 75C84 75 102 45 160 45S239 75 320 75';
+  let q=rect(1,14,318,70,'air')+rect(1,1,318,13,'backMetal')+rect(1,1,318,13,p('steel'),'edge',1.8);
+  q+=path(lineTop+'V85H0Z','none',0,'glow')+path(lineTop,'warn',2.2);
+  if(hit)q+=line(140,14,180,14,'bad',5)+dot(63,36,13,'s1','bad',2)+line(63,28,63,38,'bad',3)+dot(63,43,1.8,'bad');
+  else q+=arrow(22,29,292,29,'info',3,12);
+  return q;
+ })+'<p class="sub">Свод и гребень показаны условно увеличенно. '+(hit?'Воздух слева изолирован.':'Между металлом и сводом ещё есть проход.')+'</p></div>';
+}
+function airFrame(s,after){
+ const sc=hpConfig(s)[1];
+ let n=Math.round(crossing(s)*1000);
+ while(!hpState(sc,n/1000).caught)n++;
+ while(n>0&&hpState(sc,(n-1)/1000).caught)n--;
+ return (n-(after?0:1))/1000;
+}
+// Рис. 15 и симулятор используют один закон прогрева. Решений о годности здесь нет.
+function warmSeries(start,target,tau){
+ const temps=Array.from({length:31},(_,n)=>start+(target-start)*(1-Math.exp(-n/tau)));
+ const inBand=t=>t>=180&&t<=260;
+ const entry=temps.findIndex((t,n)=>n>0&&inBand(t));
+ const stable=temps.findIndex((t,n)=>n>0&&inBand(target)&&inBand(t)&&Math.abs(t-target)<=5);
+ return {temps,entry,stable};
+}
+function warmChart(){
+ const runs=[warmSeries(25,230,4),warmSeries(25,230,12)];
+ const X=i=>61+20*i,Y=t=>268-t*.8;
+ return svg(720,394,'Температура формы по циклам. Круги показывают вход в окно, ромб — достижение полосы ±5 °C в окне. Результатов контроля отливок нет.',()=>{
+   let g=rect(X(0),Y(260),600,64,'wash')+txt(15,24,'°C','dim',17,1,'start');
+   for(const t of [0,50,100,150,180,230,260,300]){
+     const band=t===180||t===260;
+     g+=line(61,Y(t),661,Y(t),band?'accent':'dim',band?1.8:1,band?'8 4':'2 6')+txt(49,Y(t)+5,t,band?'accent':'dim',16,band,'end');
+   }
+   for(let i=0;i<=30;i+=5)g+=line(X(i),268,X(i),274)+txt(X(i),294,i,'dim',16);
+   g+=txt(693,318,'Цикл','dim',16,1,'end')+line(61,28,61,268)+line(61,268,661,268);
+   runs.forEach(({temps,entry,stable},i)=>{
+     const c=i?'warn':'info',dash=i?'9 5':'';
+     g+=path(temps.map((t,j)=>(j?'L':'M')+X(j)+' '+num(Y(t))).join(''),c,3,'none',dash?'stroke-dasharray="'+dash+'"':'');
+     const x=X(entry),y=Y(temps[entry]);
+     g+=dot(x,y,6,'s1',c,3,'data-entry="'+entry+'"')+line(x,y+7,x,y+26,c,1.8)+badge(x,y+40,entry,c,40,26,17);
+     if(stable>=0){
+       const a=X(stable),b=Y(temps[stable]);
+       g+=poly([[a,b-8],[a+8,b],[a,b+8],[a-8,b]],'s1',c,2.5,'data-steady="'+stable+'"')+line(a,b-8,a,b-24,c,2)+badge(a,b-39,stable,c,45,28,17,1);
+     }
+     const row=337+i*34;
+     g+=line(32,row,81,row,c,3,dash)+txt(94,row+5,i?'Холодный старт':'С предпрогревом','ink',17,1,'start')+
+       txt(310,row+5,'Вход · '+entry,'ink',17,0,'start')+txt(450,row+5,'±5 °C · '+(stable<0?'после 30-го цикла':stable+'-й цикл'),'ink',17,0,'start');
+   });
+   return g;
+ });
+}
+
+const page='HP07';
+let playing=false,anim=0,stamp=0,prefsReduced=false,reduce;
+function phaseNames(){return hpNames}
+function phaseIndex(k){return st[k].t<.5?0:st[k].t<crossing(st[k])?1:st[k].t<2.78?2:3}
+function phasePanel(k){
+ return panel('Этапы процесса',phaseNames(k).map((s,i)=>'<button type="button" class="phase" data-phase="'+i+'" aria-pressed="'+(phaseIndex(k)===i)+'"><span>0'+(i+1)+'</span>'+s+'</button>').join('')+'<p class="sub">Порядок событий условный. Время показа не соответствует времени процесса.</p>');
+}
+function player(){
+ const k=page;
+ let max=phaseNames(k).length-1;
+ return '<div class="playerTop"><b data-ui="stepName"></b><span data-ui="timing"></span></div><input class="seek" type="range" min="0" max="'+max*1000+'" step="1" value="'+Math.round(st[k].t*1000)+'" aria-label="Положение во времени" data-ui="seek"><div class="actions"><button type="button" data-ui="restart">'+icon('reset')+'Сначала</button><button type="button" data-ui="back">'+icon('prev')+'Назад</button><button type="button" data-ui="play" class="hot"></button><button type="button" data-ui="forward">Далее'+icon('next')+'</button></div>'+check('still','Только по кадрам',prefsReduced||reduce.matches)
+}
+function updatePlayer(){
+ if(!root||!$('seek'))return;
+ if($('still'))$('still').disabled=reduce.matches;
+ const k=page,max=phaseNames(k).length-1,index=phaseIndex(k),s=st[k],rm=reduce.matches||prefsReduced;
+ $('seek').step=rm?'1000':'1';$('seek').value=rm?index*1000:Math.round(s.t*1000);$('seek').setAttribute('aria-valuetext',phaseNames(k)[index]);
+ $('back').setAttribute('aria-disabled',String(rm?index===0:s.t<.0005));$('forward').setAttribute('aria-disabled',String(rm?index===max:s.t>=max));
+ const text=playing?'Пауза':s.t===max?'Повторить':'Пуск';
+ if($('play').getAttribute('aria-label')!==text){$('play').innerHTML=icon(playing?'pause':'play')+text;$('play').setAttribute('aria-label',text)}
+ $('stepName').textContent=(index+1)+' / '+(max+1)+' · '+phaseNames(k)[index];
+ $('timing').textContent=rm?'Дискретные кадры':'Учебное время';
+ for(let b of root.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String(Number(b.dataset.phase)===index));
+}
+function stop(){playing=false;if(anim)cancelAnimationFrame(anim);anim=0;stamp=0}
+function setTime(t){stop();st[page].t=clamp(t,0,phaseNames(page).length-1);redraw()}
+function togglePlay(){
+ const k=page,max=phaseNames(k).length-1;
+ if(playing){stop();updatePlayer();return}
+ if(st[k].t>=max)st[k].t=0;
+ playing=true;stamp=performance.now();updatePlayer();
+ function tick(now){
+   if(!playing||!root||!root.isConnected)return;
+   const rm=reduce.matches||prefsReduced,delta=Math.max(0,now-stamp);
+   if(delta>=(rm?2050:32)){
+    const s=st[k];s.t=clamp(rm?phaseIndex(k)+1:s.t+Math.min(delta,180)/3050,0,max);
+    stamp=now;if(s.t===max)playing=false;
+    redraw();
+   }
+   if(playing)anim=requestAnimationFrame(tick);
+ }
+ anim=requestAnimationFrame(tick)
+}
+function stepper(k,dir){
+ const t=(prefsReduced||reduce.matches)?phaseIndex(k):st[k].t;
+ setTime(dir>0?Math.floor(t+.0001)+1:Math.ceil(t-.0001)-1);
+}
+function describeTable(){return table('Четыре опорных состояния',['Фаза','Что видно'],hpNames.map((x,i)=>[x,['Свободная поверхность и выход воздуха справа.','Гребень в варианте B приближается к своду, воздушный путь ещё открыт.','Гребень касается свода в варианте B. Слева от контакта образуется карман.','В A воздух вытеснен. В B часть воздуха осталась слева от гребня.'][i]]));}
+// Состояние схемы живёт дольше раздела. Узлы и слушатели принадлежат только текущему виду.
+let root=null,watch=null,instance=0,zoom=1;
+const $=key=>root.querySelector('[data-ui="'+key+'"]');
+const code=n=>'HP'+String(n).padStart(2,'0');
+const label=n=>'Рис. '+n;
+const reference=7;
+const captions={"7": "Волна в камере прессования", "15": "Прогрев формы и контроль первой отливки"};
+const basis="M6 · сравнение режимов в камере прессования. В исходном рисунке одновременно меняются уровень заливки и форма волны. В образце эти два сравнения можно провести раздельно.";
+const note="На каком шаге воздух теряет связь с выходом из втулки?";
+const stage=()=>hpDraw(st.HP07);
+
+function block(b){
+ const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
+ const name=captions[n],cap=esc(b.cap);
+ const title=name?label(n)+' · '+name:label(n);
+ const scale='<div class="iTools" role="group" aria-label="Масштаб рисунка '+n+'">'+
+   '<button type="button" data-scale="-1" aria-label="Уменьшить рисунок '+n+'" aria-disabled="true">−</button>'+
+   '<button type="button" data-scale="0">Вписать</button>'+
+   '<button type="button" data-scale="1" aria-label="Увеличить рисунок '+n+'">+</button></div>';
+ // В печатной копии и статье могут одновременно встретиться одни и те же SVG.
+ const drawing=FIGS[n]().replace(/\bid="([^"]+)"/g,'id="'+local+'-$1"').replace(/url\(#([^)]+)\)/g,'url(#'+local+'-$1)');
+ const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
+   '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
+ const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
+   '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
+   '<div class="iControls"></div></div><details><summary>Пояснение и исходные данные</summary><p>'+basis+'</p>'+describeTable()+'</details><div class="iPrint"></div>':inside)+
+   '<div id="'+local+'-caption" class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
+}
+function redraw(){
+ if(!root||!root.isConnected)return;
+ const viewport=root.querySelector('.iView'),art=viewport.firstElementChild;
+ const w=viewport.parentElement.clientWidth||800,compact=w<706;
+ const state=st.HP07;
+ art.innerHTML=hpDraw(state,compact);
+ const drawing=art.firstElementChild,desc=root.querySelector('.iSummary');
+ drawing.setAttribute('aria-describedby',desc.id);
+ const width=+drawing.getAttribute('width');
+ const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
+ const fit=Math.min(w,compact?w:w);
+ art.style.width=Math.round(fit*zoom)+'px';
+ viewport.style.maxHeight=zoom===1?'none':'75vh';
+ const minSize=Math.min(21,Math.ceil(target*width/fit*10)/10);
+ for(const t of drawing.querySelectorAll('text'))if(+t.getAttribute('font-size')<minSize)t.style.fontSize=minSize+'px';
+ const legend=root.querySelector('.iLegend'),keys=hpLegend();
+ if(legend.innerHTML!==keys)legend.innerHTML=keys;
+ const summary=hpText(state);
+ if(desc.innerHTML!==summary)desc.innerHTML=summary;
+ updatePlayer();
+ if($('airInset'))$('airInset').innerHTML=airInset(state);
+}
+function renderPanel(focusSelector){
+ const controls=root.querySelector('.iControls');
+ controls.innerHTML=hpControls();
+ if(focusSelector){
+   const b=controls.querySelector(focusSelector);
+   if(b)b.focus({preventScroll:true});
+ }
+}
+function resize(frame,delta){
+ const viewport=frame.querySelector('.iView'),art=viewport.firstElementChild;
+ const cx=(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(1,viewport.scrollWidth);
+ const cy=(viewport.scrollTop+viewport.clientHeight/2)/Math.max(1,viewport.scrollHeight);
+ const z=delta?clamp(Number(frame.dataset.zoom||1)+delta*.5,1,5):1;
+ frame.dataset.zoom=z;
+ if(frame===root){zoom=z;redraw()}
+ else{
+   art.style.width=z*100+'%';
+   art.style.setProperty('--iScale',z);
+   viewport.style.maxHeight=z===1?'none':'75vh';
+ }
+ viewport.scrollLeft=z===1?0:cx*viewport.scrollWidth-viewport.clientWidth/2;
+ viewport.scrollTop=z===1?0:cy*viewport.scrollHeight-viewport.clientHeight/2;
+ frame.querySelector('[data-scale="-1"]').setAttribute('aria-disabled',String(z===1));
+ frame.querySelector('[data-scale="1"]').setAttribute('aria-disabled',String(z===5));
+ frame.querySelector('[data-scale="0"]').textContent=z===1?'Вписать':Math.round(z*100)+' % · Вписать';
+}
+function configure(){
+ root.addEventListener('click',ev=>{
+   const b=ev.target.closest('button');
+   if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;
+   const d=b.dataset,s=st.HP07;
+   if(d.choice){
+     const key=d.choice;
+     stop();s.t=0;
+     s[key]=d.option;
+     renderPanel('[data-choice="'+key+'"][data-option="'+d.option+'"]');redraw();return;
+   }
+   if(d.phase!=null){setTime(+d.phase);return}
+   switch(d.ui){
+ case 'play':togglePlay();break;
+ case 'forward':stepper(page,1);break;
+ case 'back':stepper(page,-1);break;
+ case 'restart':setTime(0);break;
+ case 'beforeAir':case 'afterAir':setTime(airFrame(s,d.ui==='afterAir'));break;
+   }
+ });
+ root.addEventListener('change',({target:el})=>{
+   if(el.dataset.ui==='still'){prefsReduced=el.checked;stop();redraw()}
+   
+ });
+ root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
+}
+function preparePrint(){
+ stop();updatePlayer();
+ for(const target of document.querySelectorAll('[data-ill="HP07"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
+}
+function printed(){
+ const s=st.HP07;
+ const art=q=>'<div class="iPrintArt">'+q+'</div>';
+ let main='';
+ const phases=['Выход воздуха открыт.','В варианте B гребень ещё не коснулся свода.','В B путь к выходу перекрыт.','В B остаётся воздушный карман.'];
+ main='<div class="iSequence">'+hpNames.map((name,i)=>'<div><b>'+(i+1)+' · '+name+'</b>'+art(hpDraw({...s,t:i},true))+'<p>'+phases[i]+'</p></div>').join('')+'</div><div class="iLegend">'+hpLegend()+'</div>';
+ main+='<p>'+(s.compare==='volume'?'Один закон движения, две дозы.':'Разное движение, общая доза — '+(s.fixed==='low'?'меньшая.':'большая.'))+'</p>';
+ return main+'<div class="iLimit">'+basis+'</div>';
+}
+let initialized=false;
+function mount(main){
+ if(!initialized){
+   initialized=true;
+   main.addEventListener('click',ev=>{
+     const b=ev.target.closest('.iTools [data-scale]');
+     if(b&&b.getAttribute('aria-disabled')!=='true')resize(b.closest('.iFrame'),Number(b.dataset.scale));
+   });
+   window.addEventListener('beforeprint',preparePrint);
+   window.addEventListener('afterprint',()=>{
+     for(const el of document.querySelectorAll('.iPrint')){el.textContent='';el.closest('.iFrame').classList.remove('has-print')}
+     redraw();
+   });
+   reduce=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+   const motion=()=>{stop();if(root){$('still').checked=reduce.matches||prefsReduced;updatePlayer()}};
+   if(reduce.addEventListener)reduce.addEventListener('change',motion);
+   else if(reduce.addListener)reduce.addListener(motion);
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();updatePlayer()}});
+ }
+ stop();
+ if(watch)watch.disconnect();
+ root=main.querySelector('[data-ill="HP07"]');
+ if(!root)return;
+ zoom=1;
+ root.querySelector('.iPlayer').innerHTML=player();
+ configure();
+ renderPanel();
+ redraw();
+ if(typeof ResizeObserver==='function'){
+   const board=root.querySelector('.iBoard');
+   let width=board.clientWidth;
+   watch=new ResizeObserver(()=>{
+     if(width===board.clientWidth)return;
+     width=board.clientWidth;
+     requestAnimationFrame(()=>{if(board.isConnected)redraw()});
+   });
+   watch.observe(board);
+ }
+}
+return {block,mount,stage,warmChart,warmSeries,airFrame,hpDraw};
+})();
+
 const FIGS={
 1:()=>{let b=`<defs>`+
 `<pattern id="f01s-haz" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--bad)" stroke-width="1.4" opacity=".42"/></pattern>`+
@@ -1073,81 +1595,7 @@ b+=T(592,245,"окислы + поры H₂ + приваривание","tW ts","
 b+=T(500,268,"• ускоренное окисление и H₂","tD ts")+T(500,286,"• усадка и прилипание (soldering)","tD ts")+T(500,304,"• ускоренный разгар вставок","tD ts")+T(500,322,"• дольше охлаждение и цикл","tD ts")+T(500,342,"→ снизить T и проверить форму","tW ts");
 b+=T(360,374,"окно уточняют по сплаву, толщине стенки, длине пути течения и температуре формы","tD ts","middle");
 return S(720,384,b);},
-7:()=>{let b=`<defs>`+
-`<pattern id="f5-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".40"/></pattern>`+
-`<linearGradient id="f5-cyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="45%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".32"/></linearGradient>`+
-`<linearGradient id="f5-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".55"/><stop offset="45%" stop-color="#ffa828" stop-opacity=".42"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".40"/></linearGradient>`+
-`</defs>`;
-b+=T(360,20,"Камера прессования в разрезе: активная длина L и режимы заполнения","tI tb","middle");
-b+=T(180,44,"низкий уровень (< 30 %) — волна ломается","tB","middle")+T(540,44,"оптимальный уровень (40–60 %) — устойчивая волна","tG","middle");
-// Хелпер отрисовки толстостенной втулки камеры в разрезе (x0, ширина 316, y=72..148, внутренний канал y=82..138)
-const drawSleeve=(x0)=>{
-let s="";
-// Внутренний канал
-s+=RC(x0,82,312,56,"fS2",'opacity=".55"',0);
-// Верхняя стенка с разрывом под заливочное окно (x0+128..x0+164) + нижняя стенка
-s+=RC(x0,72,128,10,"fS2","sL",1)+RC(x0,72,128,10,"fN",'fill="url(#f5-ht)"',1);
-s+=RC(x0+164,72,148,10,"fS2","sL",1)+RC(x0+164,72,148,10,"fN",'fill="url(#f5-ht)"',1);
-s+=RC(x0,138,312,10,"fS2","sL",1)+RC(x0,138,312,10,"fN",'fill="url(#f5-ht)"',1);
-// Воронка заливочного окна
-s+=PP(`M${x0+124},67 L${x0+128},72 M${x0+168},67 L${x0+164},72`,"ln",1.3)+T(x0+146,63,"заливочное окно","tD ts","middle");
-// Торец неподвижной формы справа с выходом в стояк сверху
-s+=RC(x0+312,68,10,84,"fS","sL",1)+RC(x0+312,68,10,84,"fN",'fill="url(#f5-ht)"',1);
-s+=RC(x0+312,84,10,16,"fS2","",0);
-// Пунктиры уровней 70% и 30% внутри канала (56 px высота -> 70% от дна = 138-39.2=99, 30% = 138-16.8=121)
-s+=L(x0,99,x0+312,99,"ln","4 4")+L(x0,121,x0+312,121,"ln","4 4");
-return s;};
-b+=drawSleeve(18)+drawSleeve(380);
-b+=T(360,102,"70 %","tD ts","middle")+T(360,124,"30 %","tD ts","middle");
-// === ЛЕВАЯ КАМЕРА (<30 %): ЛОМАЮЩАЯСЯ ВОЛНА + ЗАХВАТ ВОЗДУХА ===
-// Расплав с закручивающимся гребнем, ударяющимся о верхнюю стенку
-b+=`<path d="M72,122 C118,116 164,124 214,114 C252,106 276,84 294,86 C308,88 312,102 296,108 C286,112 308,114 330,108 V138 H72 Z" class="fW" opacity=".82"/>`;
-b+=`<path d="M72,122 C118,116 164,124 214,114 C252,106 276,84 294,86 C308,88 312,102 296,108 C286,112 308,114 330,108 V138 H72 Z" fill="url(#f5-melt)"/>`;
-b+=PP("M72,122 C118,116 164,124 214,114 C252,106 276,84 294,86 C308,88 312,102 296,108","bd",2.2);
-// Захваченные воздушные карманы и пузыри внутри расплава
-b+=CC(288,100,5.5,"fN",'stroke="var(--bad)" stroke-width="1.4"')+CC(272,118,4.2,"fN",'stroke="var(--bad)" stroke-width="1.3"')+CC(304,122,4.8,"fN",'stroke="var(--bad)" stroke-width="1.3"')+CC(254,126,3.2,"fN",'stroke="var(--bad)" stroke-width="1.2"');
-b+=PP("M226,94 q20,2 34,8","cy",1.3,"3 2")+T(206,96,"захват воздуха","tB ts","middle");
-// === ПРАВАЯ КАМЕРА (40–60 %): УСТОЙЧИВАЯ СПЛОШНАЯ ВОЛНА ===
-b+=`<path d="M434,96 C474,94 522,104 590,107 C636,109 668,108 692,106 V138 H434 Z" class="fW" opacity=".85"/>`;
-b+=`<path d="M434,96 C474,94 522,104 590,107 C636,109 668,108 692,106 V138 H434 Z" fill="url(#f5-melt)"/>`;
-b+=PP("M434,96 C474,94 522,104 590,107 C636,109 668,108 692,106","wn",2.2);
-// Вытеснение воздуха вперёд к форме (чистые голубые линии)
-b+=PP("M576,92 H674","cy",1.6,"4 3")+ARR(682,92,"fC")+T(616,89,"выход воздуха","tC ts","middle");
-// === ДЕТАЛЬНЫЕ ПОРШНИ И ШТОКИ В ОБЕИХ КАМЕРАХ ===
-const drawPlunger=(x0)=>{
-let s="";
-s+=RC(x0-12,102,44,16,"fDim",'stroke="var(--line2)" stroke-width="1"',0)+RC(x0-12,102,44,16,"fN",'fill="url(#f5-cyl)"',0);
-s+=`<path d="M${x0+32},84 H${x0+50} L${x0+54},88 V132 L${x0+50},136 H${x0+32} Z" class="fB" opacity=".68" stroke="var(--blue)" stroke-width="1.3"/>`;
-s+=`<path d="M${x0+32},84 H${x0+50} L${x0+54},88 V132 L${x0+50},136 H${x0+32} Z" fill="url(#f5-cyl)"/>`;
-s+=L(x0+39,84,x0+39,136,"ln")+L(x0+46,84,x0+46,136,"ln")+L(x0-10,110,x0+44,110,"cy","3 2");
-return s;};
-b+=drawPlunger(18)+drawPlunger(380);
-// Вектор скорости v1 <= vкр и активная длина L (NADCA)
-b+=RC(450,104,54,14,"fS2",'opacity=".88" stroke="var(--ok)" stroke-width=".9"',4)+T(477,114,"v₁ ≤ vкр","tG ts","middle");
-b+=L(444,124,504,124,"gd")+ARR(512,124,"fG");
-b+=L(434,164,692,164,"ac")+L(434,150,434,170,"ac")+L(692,150,692,170,"ac")+T(563,180,"активная длина L (от торца поршня до формы, NADCA)","tA ts","middle");
-b+=T(180,168,"гребень захлёстывается → воздух замешивается в расплав","tB ts","middle");
-// === ТРИ КАРТОЧКИ РЕЖИМОВ ЗАПОЛНЕНИЯ С СЕЧЕНИЯМИ ВТУЛКИ ===
-// Хелпер кругового сечения втулки с уровнем заполнения
-const boreIcon=(cx,cy,fillY,col)=>{
-const id=`f5-b${cx}`;
-return `<defs><clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="16"/></clipPath></defs>`+
-CC(cx,cy,18,"fS","sL")+`<g clip-path="url(#${id})">`+CC(cx,cy,16,"fS2","")+RC(cx-16,fillY,32,40,"fW",'opacity=".85"',0)+RC(cx-16,fillY,32,40,"fN",'fill="url(#f5-melt)"',0)+`</g>`+CC(cx,cy,16,"fN",`stroke="var(--${col})" stroke-width="1.3"`);
-};
-// Карточка 1 (<30%)
-b+=RC(20,200,216,126,"fS2",'stroke="var(--bad)" stroke-width="1.2"',9);
-b+=boreIcon(48,232,238,"bad")+T(76,226,"< 30 %","tB")+T(76,242,"мало металла","tD ts");
-b+=T(32,268,"• много воздуха во втулке","tD ts")+T(32,286,"• волна ломается → пористость","tD ts")+T(32,304,"• быстрое остывание дозы","tD ts");
-// Карточка 2 (40-60%)
-b+=RC(252,200,216,126,"fS2",'stroke="var(--ok)" stroke-width="1.4"',9);
-b+=boreIcon(280,232,231,"ok")+T(308,226,"40–60 %","tG")+T(308,242,"рабочее ядро (окно 30–70 %)","tD ts");
-b+=T(264,268,"• устойчивая сплошная волна","tD ts")+T(264,286,"• расчёт vкр (NADCA) надёжен","tD ts")+T(264,304,"• воздух уходит перед фронтом","tD ts");
-// Карточка 3 (>70%)
-b+=RC(484,200,216,126,"fS2",'stroke="var(--warn)" stroke-width="1.2"',9);
-b+=boreIcon(512,232,222,"warn")+T(540,226,"> 70 %","tW")+T(540,242,"переполнение втулки","tD ts");
-b+=T(496,268,"• риск выплеска в окно заливки","tD ts")+T(496,286,"• труднее отвести воздух","tD ts")+T(496,304,"• срыв точки переключения","tD ts");
-b+=T(360,348,"Kз = Vм / (π·D²/4 · L) × 100 % · Vм включает отливку, литники, переливы и пресс-остаток","tD ts","middle");
-return S(720,360,b);},
+7:()=>ILL.stage(),
 8:()=>figProfile(false),
 9:()=>{let b=`<defs>`+
 `<pattern id="f7-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
@@ -1546,44 +1994,7 @@ b+=T(185,317,"перегрев зоны (> 260 °C)","tB","middle")+T(185,335,"�
 b+=RC(370,298,330,64,"fS2",'stroke="var(--cyan)" stroke-width="1.2"',8);
 b+=T(535,317,"переохлаждение зоны (< 180 °C)","tC","middle")+T(535,335,"недолив · холодные спаи · нечёткий рельеф","tD ts","middle")+T(535,351,"→ снизить расход, подогреть контур или уменьшить спрей","tC ts","middle");
 return S(720,374,b);},
-15:()=>{let b=`<defs>`+
-`<linearGradient id="f13-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ok)" stop-opacity=".16"/><stop offset="100%" stop-color="var(--ok)" stop-opacity=".06"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Выход пресс-формы на тепловой режим после запуска (предпрогрев vs холодный старт)","tI tb","middle");
-// Координаты: циклы 0..30 -> x = 64..664 (20 px/цикл), T = 80..280 °C -> y = 224..48 (0.88 px/°C)
-const X=n=>64+n*20, Y=t=>224-(t-80)*0.88;
-// Зоны прогрева (лом, циклы 0..6) и стабильной серии (6..30) + зелёное окно 180–260 °C
-b+=RC(X(0),48,X(6)-X(0),176,"fD",'opacity=".05"',0)+RC(X(6),Y(260),X(30)-X(6),Y(180)-Y(260),"fN",'fill="url(#f13-win)"',0);
-b+=RC(X(0),Y(260),X(6)-X(0),Y(180)-Y(260),"fG",'opacity=".06"',0);
-// Сетка и оси
-[100,140,180,220,260].forEach(t=>{
-b+=L(64,Y(t),664,Y(t),t===180||t===260?"gd":"ln",t===180||t===260?"5 4":"3 6");
-b+=L(59,Y(t),64,Y(t),"ln")+T(55,Y(t)+3.5,String(t),t===180||t===260?"tG ts":"tD ts","end");
-});
-[1,6,10,15,20,25,30].forEach(n=>{
-if(n===6||n===15)b+=L(X(n),48,X(n),224,n===6?"gd":"ln","4 4");
-b+=L(X(n),224,X(n),229,"ln")+T(X(n),241,String(n),n===6?"tG ts":"tD ts",n===30?"end":"middle");
-});
-b+=L(64,48,64,224,"ln")+L(64,224,664,224,"ln");
-b+=T(60,40,"T формы, °C","tI ts","end")+T(658,Y(260)-6,"целевое окно 180–260 °C","tG ts","end");
-// 1) Кривая с предпрогревом терморегулятором (T0=85 -> 225°C, τ=5.3 -> ровно 180 °C на цикле 6, ~217 °C на цикле 15)
-let p1="M";for(let n=0;n<=30;n++){const T=85+140*(1-Math.exp(-n/5.3))+(n>13?(n%2?1.8:-1.8):0);p1+=(n?" L":"")+X(n).toFixed(1)+","+Y(T).toFixed(1);}
-b+=PP(p1,"ac",2.8);
-// 2) Кривая холодного старта без предпрогрева (T0=85 -> 225°C, τ=12, вход в окно ~цикл 14)
-let p2="M";for(let n=0;n<=30;n++){const T=85+140*(1-Math.exp(-n/12));p2+=(n?" L":"")+X(n).toFixed(1)+","+Y(T).toFixed(1);}
-b+=PP(p2,"bd",2,"6 4");
-// Ключевые точки (цикл 6 — вход в окно; цикл 15 — стабилизация)
-b+=CC(X(6),Y(180),5,"fG")+CC(X(6),Y(180),9,"fN",'stroke="var(--ok)" stroke-width="1.3"');
-b+=CC(X(15),Y(217),4.2,"fA");
-// Подписи кривых и событий
-b+=T(X(6)+6,58,"первый годный цикл","tG ts")+T(X(15)+6,58,"тепловая стабилизация","tI ts");
-b+=T(X(22),Y(234),"с предпрогревом (выход за 5–8 циклов)","tA ts","middle");
-b+=T(X(21),Y(156),"холодный старт (долгий прогрев и термошок)","tB ts","middle");
-// Зоны внизу
-b+=RC(64,250,X(6)-64,20,"fD",'opacity=".14" stroke="var(--bad)" stroke-width="1"',4)+T((64+X(6))/2,263,"лом (прогрев)","tB ts","middle");
-b+=RC(X(6)+4,250,X(30)-X(6)-4,20,"fG",'opacity=".12" stroke="var(--ok)" stroke-width="1"',4)+T((X(6)+X(30))/2,263,"стабильная серия (контроль режима и SPC)","tG ts","middle");
-b+=T(364,286,"номер цикла после запуска → (шкала схематична; паузы сбрасывают форму из окна)","tD ts","middle");
-return S(720,298,b);},
+15:()=>ILL.warmChart(),
 16:()=>{let b=`<defs>`+
 `<pattern id="f14-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
 `<linearGradient id="f14-c0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--warn)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--warn)" stop-opacity=".04"/></linearGradient>`+
@@ -2156,12 +2567,12 @@ b+=PP(`M64,${Y(92)} C114,${Y(98)} 148,${Y(138)} 184,${Y(156)} C238,${Y(178)} 284
 b+=CC(239,Y(180),4.5,"fG")+T(232,Y(180)-10,"вход в окно","tG ts","end");
 b+=CC(424,Y(224),5.5,"fG")+CC(424,Y(224),9.5,"fN",'stroke="var(--ok)" stroke-width="1.3"');
 b+=CC(590,Y(224),4.5,"fG");
-b+=T(124,62,"предпрогрев","tB ts","middle")+T(304,62,"прогревочные циклы (лом)","tW ts","middle")+T(424,42,"1-я отливка → контроль","tG ts","middle")+T(590,42,"серия + SPC","tG ts","middle");
+b+=T(124,62,"предпрогрев","tB ts","middle")+T(304,62,"прогревочные циклы (лом)","tW ts","middle")+T(424,42,"1-я отливка → контроль","tG ts","middle")+T(590,42,"контроль пройден → серия","tG ts","middle");
 // === 3 КАРТОЧКИ ЭТАПОВ ВНИЗУ ===
 const stgs=[
 [20,"1","Предпрогрев и готовность","терморегулятор выведен на режим","смазка, вакуум, блокировки проверены","bad"],
 [252,"2","Прогревочные циклы","отливки строго в лом (не в тару!)","кривые впрыска сверяют с эталоном","warn"],
-[484,"3","Первая отливка и серия","полный контроль 1-й по плану","пуск серии с мониторингом и SPC","ok"]
+[484,"3","Первая отливка и серия","полный контроль 1-й по плану","при годной первой → серия и SPC","ok"]
 ];
 stgs.forEach(([x,n,t,l1,l2,sc],i)=>{
 b+=RC(x,236,216,80,"fS2",`stroke="var(--${sc})" stroke-width="${i===2?"1.3":"1.1"}"`,9);
@@ -3297,7 +3708,7 @@ const PARTS=[
           WID("chamber", "Калькулятор заполнения камеры"),
           FIG(
             7,
-            "Камера прессования в продольном разрезе: слева низкий уровень (<30 %) — волна ломается и захватывает воздух; справа оптимальный уровень (40–60 %) — устойчивая волна при v₁ ≤ vкр и показана активная длина камеры L по NADCA (от торца поршня до торца втулки у формы). Внизу — сравнение трёх режимов заполнения."
+            "Продольный разрез камеры прессования. Варианты A и B показывают, как меняется путь воздуха при изменении движения поршня или дозы. Размер L задаёт активную длину камеры. Схема не задаёт режим литья."
           ),
           CAL(
             "warn",
@@ -3803,7 +4214,7 @@ const PARTS=[
           ),
           FIG(
             15,
-            "Выход формы на тепловой режим после запуска: отливки прогревочных циклов — до входа температуры критических зон в окно 180–260 °C — отделяют и не считают годными; проверку режима проводят только после стабилизации в окне. Номера циклов и времена на оси схематичны: прогрев внешней системой сокращает переход, паузы и холодный старт — удлиняют."
+            "Учебная модель симулятора ниже. При старте с 25 °C и цели 230 °C без пауз круг отмечает первый цикл в окне 180–260 °C, ромб — достижение полосы ±5 °C в этом окне. При τ = 4 и 12 циклов кривые входят в окно в разное время. Для перехода к серии нужны стабильный режим и положительный результат контроля первой отливки. Данных контроля здесь нет."
           ),
           SUB("Симулятор прогрева формы"),
           WID("warmsim", "Симулятор прогрева · выход на тепловой режим"),
@@ -7067,7 +7478,7 @@ root.innerHTML=`<div class="w-grid">
 <div class="field"><label>Предпрогрев терморегулятором · <span class="unit">вкл/выкл</span></label><input type="checkbox" id="wmPre" ${sv("warmPre",true)?"checked":""} style="width:22px;height:22px;margin-top:4px"></div>
 </div>
 <div id="wmChart" style="margin-top:14px"></div>
-<div class="w-outs">${out("wmFirst","Первый годный цикл · вход в окно 180–260 °C","цикл")}${out("wmStab","Стабилизация · ±5 °C от рабочей","цикл")}${out("wmTau","Постоянная времени τ","циклов")}</div>
+<div class="w-outs">${out("wmFirst","Вход в окно 180–260 °C","цикл")}${out("wmStab","В окне и в пределах ±5 °C от рабочей","цикл")}${out("wmTau","Постоянная времени τ","циклов")}</div>
 <div class="w-actions" id="wmBadge"></div>
 <div class="w-note">Учебная модель прогрева: T(n) = T0 + (Tраб − T0)·(1 − exp(−n/τ)), τ = (4 цикла при предпрогреве или 12 без него)·(1 + 0,6·паузы). Отливки до входа в окно — прогревочные, их отделяют от товарной серии (рис. 15); после паузы выход в окно подтверждают заново.</div>`;
 const draw=()=>{
@@ -7075,16 +7486,14 @@ const T0=parseFloat($("#wmT0",root).value),Tw=parseFloat($("#wmTw",root).value),
 Object.assign(WS,{warmT0:T0,warmTw:Tw,warmPz:pz,warmPre:pre});
 $("#wmT0V",root).textContent=fmt(T0,0)+" °C";$("#wmTwV",root).textContent=fmt(Tw,0)+" °C";$("#wmPzV",root).textContent=fmt(pz,0);
 const tau=(pre?4:12)*(1+pz*0.6);
-const temps=[];for(let n=0;n<=30;n++)temps.push(T0+(Tw-T0)*(1-Math.exp(-n/tau)));
-const fg=T0>260?-1:T0>=180?1:temps.findIndex((t,n)=>n>0&&t>=180),st=temps.findIndex((t,n)=>n>0&&Math.abs(t-Tw)<=5);
+const {temps,entry:fg,stable:st}=ILL.warmSeries(T0,Tw,tau);
 setOut(root,"wmFirst",fg<0?"—":String(fg),"цикл");setOut(root,"wmStab",st<0?"—":String(st),"цикл");setOut(root,"wmTau",fmt(tau,1),"циклов");
 const badge=$("#wmBadge",root);
 if(Tw<180)badge.innerHTML=`<span class="badge b-bad">рабочая температура ниже окна 180–260 °C — пускать серию нельзя</span>`;
 else if(Tw>260)badge.innerHTML=`<span class="badge b-warn">перегрев выше базового окна 180–260 °C (Tраб = ${fmt(Tw,0)} °C): риск приваривания и разгара; до ~350 °C — только для структурных отливок по техкарте</span>`;
 else if(fg<0)badge.innerHTML=`<span class="badge b-bad">за 30 циклов в окно 180–260 °C не входит · τ = ${fmt(tau,1)}</span>`;
-else if(T0>=180)badge.innerHTML=`<span class="badge b-good">форма уже в окне с цикла 1 · ${st>0?`стабилизация к циклу ${st}`:"к 30-му циклу не стабилизируется (±5 °C)"}</span>`;
-else if(st<0)badge.innerHTML=`<span class="badge b-warn">в окно входит с цикла ${fg}, но к 30-му циклу не стабилизируется (±5 °C)</span>`;
-else badge.innerHTML=`<span class="badge b-good">первый годный цикл ${fg} · стабилизация к циклу ${st} · до тех пор отливки — в лом</span>`;
+else if(st<0)badge.innerHTML='<span class="badge b-warn">Вход в окно на цикле '+fg+'. За 30 циклов стабилизация не достигнута.</span>';
+else badge.innerHTML=`<span class="badge b-warn">Вход в окно · цикл ${fg}. Стабилизация по модели · цикл ${st}. Контроль первой отливки не задан. Допуск серии не подтверждён.</span>`;
 const X=n=>70+n/30*610,Y=t=>210-t/360*170;
 let b=RC(70,Y(260),610,Y(180)-Y(260),"fG",'opacity=".07"',0);
 b+=L(70,Y(260),680,Y(260),"gd","4 4")+L(70,Y(180),680,Y(180),"gd","4 4");
@@ -7096,8 +7505,8 @@ b+=T(680,248,"циклы →","tD","end")+T(70,248,"температура фо�
 let d="";temps.forEach((t,n)=>{d+=(n?" L":"M")+X(n).toFixed(1)+","+Y(t).toFixed(1);});
 b+=`<path d="${d}" class="ac" fill="none" stroke-width="3"/>`;
 const mark=(idx,txt,cls,fill)=>{if(idx<0)return"";const lx=X(idx)>520?676:X(idx)+8,an=X(idx)>520?"end":"start",dy=temps[idx]>=205?22:-12;return CC(X(idx),Y(temps[idx]),5,fill)+T(lx,Y(temps[idx])+dy,txt,cls,an);};
-b+=mark(fg,`первый годный · ${fg}`,"tG","fG");
-b+=mark(st,`стабильно ±5 °C · ${st}`,"tA","fA");
+b+=mark(fg,`вход · ${fg}`,"tG","fG");
+if(st!==fg)b+=mark(st,`стабильно ±5 °C · ${st}`,"tA","fA");
 b+=T(70,32,"выход на тепловой режим (как рис. 15)","tI");
 $("#wmChart",root).innerHTML=S(720,260,b);};
 $$("input",root).forEach(i=>i.addEventListener("input",draw));draw();},
@@ -7435,7 +7844,7 @@ function blockHTML(b){
 switch(b.t){
 case"p":return`<div class="blk"><p>${linkTerms(b.h)}</p></div>`;
 case"sub":return`<h3 class="sub">${b.h}</h3>`;
-case"fig":return`<div class="blk figwrap" data-fig="${b.n}" role="img" aria-label="${atr(`Рис. ${b.n}. ${b.cap.replace(/<[^>]+>/g,"")}`)}">${FIGS[b.n]()}<div class="figcap"><b>Рис. ${b.n}.</b> ${b.cap}</div></div>`;
+case"fig":return ILL.block(b);
 case"table":return`<div class="blk tbl-wrap"><table><thead><tr>${b.head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 case"cols":return`<div class="blk cols">${b.items.map(c=>`<div class="colcard tone-${c.tone}"><h3><span class="dot"></span>${c.h}</h3><ul>${c.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("")}</div>`;
 case"cal":{const ic={info:"i",warn:"!",danger:"✕",good:"✓",acc:"◆"}[b.tone];return`<div class="blk callout co-${b.tone}"><div class="ic">${ic}</div><div><b class="tt">${b.title}</b>${linkTerms(b.h)}</div></div>`;}
@@ -7515,6 +7924,7 @@ const prev=pid>1?PARTS[pid-2]:null,next=pid<4?PARTS[pid]:null;
 h+=`<div class="pager rv">${prev?`<a data-go="${prev.id}|" href="#p${prev.id}"><div class="dir">← Часть ${prev.id}</div><div class="pt">${prev.title}</div></a>`:"<span></span>"}${next?`<a class="next" data-go="${next.id}|" href="#p${next.id}"><div class="dir">Часть ${next.id} →</div><div class="pt">${next.title}</div></a>`:`<a class="next" data-go="1|" href="#p1"><div class="dir">К началу пособия →</div><div class="pt">Часть 1 · ${PARTS[0].title}</div></a>`}</div>`;
 h+=`<div class="colophon"><b>HPDC·Al · единое учебное пособие.</b> Версия 4.3 от 21 декабря 2026 года. Четыре части вместе покрывают безопасность и модули 1–27: от основ процесса и сплавов до диагностики дефектов, статистики, специальных процессов, запуска производства и справочного аппарата. Все диапазоны являются стартовыми инженерными ориентирами и подтверждаются расчётом, моделированием, руководствами изготовителя, требованиями заказчика и экспериментом.<div class="w-actions" style="margin-top:10px"><button class="mini-btn" id="wsReset">Сбросить сохранённые значения виджетов</button></div></div>`;
 $("#main").innerHTML=h;
+ILL.mount($("#main"));
 $$("[data-widget]").forEach(el=>{const fn=WIDGETS[el.dataset.widget];if(fn)fn($(".w-body",el));});
 let labN=0;$$(".field").forEach(f=>{const l=f.querySelector("label"),i=f.querySelector("input,select");if(l&&i&&!l.htmlFor){if(!i.id)i.id="lab"+(++labN);l.htmlFor=i.id;}});
 $$("details.hint[data-ctrl-q]").forEach(d=>d.addEventListener("toggle",()=>{if(window.__printing)return;if(d.open){CTRL_DONE.add(d.dataset.ctrlQ);saveCtrl();syncCtrlUI();}}));
