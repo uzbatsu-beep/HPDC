@@ -110,6 +110,62 @@ with sync_playwright() as pw:
         page.locator("#agRefresh").click()
         assert "Заполнение камеры Kз: 49,7 %" in page.locator("#agText").inner_text()
 
+    def process_steps(page, light):
+        # Идём по настоящим кнопкам урока с системным уменьшением движения.
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p1-m7", ".iProcess[data-fig='8']")
+        shot = page.locator(".iProcess[data-fig='8']")
+        if page.evaluate("document.body.classList.contains('light')") != light:
+            page.locator("#themeBtn").click()
+        shot.locator('[data-event="2"]').press("Enter")
+        assert shot.locator("[data-switch]").count() == 1
+        assert shot.locator(".iMetrics b").all_text_contents() == ["500", "150", "0,3", "4"]
+        shot.locator('[data-scene="forward"]').press("Space")
+        assert shot.get_attribute("data-index") == "3"
+        assert shot.locator("[data-switch]").count() == 0
+        shot.locator('[data-scene="back"]').click()
+        assert shot.get_attribute("data-index") == "2"
+        shot.locator('[data-scale="1"]').click()
+        assert shot.locator(".iView").evaluate("v=>v.scrollWidth>v.clientWidth")
+        shot.locator('[data-scale="0"]').click()
+        assert shot.locator(".iView").evaluate("v=>v.scrollWidth<=v.clientWidth+1")
+        # Два модуля одной части. При переходе между ними курсор общий.
+        page.locator("[data-part-btn='2']").press("Enter")
+        early = page.locator(".iProcess[data-fig='11']")
+        pin = page.locator(".iProcess[data-fig='19']")
+        wet = page.locator(".iProcess[data-fig='17']")
+        early.locator('[data-event="2"]').click()
+        assert pin.locator('[data-gate="open"]').count() == 2
+        early.locator('[data-scene="forward"]').click()
+        assert pin.locator('[data-gate="closed"]').count() == 2
+        start = float(pin.locator("[data-pin]").get_attribute("y"))
+        pin.locator('[data-event="4"]').click()
+        assert float(pin.locator("[data-pin]").get_attribute("y")) < start
+        assert early.locator(".iMetrics b").all_text_contents() == ["200", "80", "48", "Закрыт"]
+        wet.locator('[data-event="2"]').click()
+        assert wet.locator("[data-vapour]").count() == 1
+        assert early.get_attribute("data-index") == "4"
+        wet.locator('[data-scene="restart"]').click()
+        assert wet.locator("[data-vapour]").count() == 0
+        early.locator('[data-scene="play"]').click()
+        assert early.locator('[data-scene="play"]').inner_text().strip() == "Пауза"
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert page.locator(".iProcess.has-print .iPrint table").count() == 3
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert page.locator(".iProcess.has-print").count() == 0
+        assert early.locator('[data-scene="play"]').inner_text().strip() == "Пуск"
+        assert page.locator(".iProcess .iView").evaluate_all(
+            "views=>views.every(v=>v.scrollWidth<=v.clientWidth+1)")
+        page.locator("[data-part-btn='1']").press("Enter")
+        shot.wait_for(state="attached")
+        assert shot.get_attribute("data-index") == "2"
+        assert not errors, errors
+
+    check("ILL-05.1 narrow", process_steps, 320, False)
+    check("ILL-05.1 wide", process_steps, 1280, True)
+
+
     for light in [False, True]:
         for width in [360, 1280]:
             check("M25 keyboard + focus", checklist, width, light)
@@ -122,4 +178,4 @@ with sync_playwright() as pw:
 if failures:
     print("FAILURES:", failures)
     sys.exit(1)
-print("8/8 PASS")
+print("10/10 PASS")
