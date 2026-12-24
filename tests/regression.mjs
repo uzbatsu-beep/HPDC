@@ -176,7 +176,7 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
 // warmsim: дефолт T0=25, Tраб=230, предпрогрев (τ=4)
 {
   const T = n => 25 + (230 - 25) * (1 - Math.exp(-n / 4));
-  ok(T(5) < 180 && T(6) >= 180, `warmsim: первый годный цикл 6 (T5=${T(5).toFixed(1)}, T6=${T(6).toFixed(1)})`);
+  ok(T(5) < 180 && T(6) >= 180, `warmsim: первый вход в окно на цикле 6 (T5=${T(5).toFixed(1)}, T6=${T(6).toFixed(1)})`);
   ok(Math.abs(T(14) - 230) > 5 && Math.abs(T(15) - 230) <= 5, `warmsim: стабилизация к циклу 15 (Δ15=${Math.abs(T(15) - 230).toFixed(1)} °C)`);
 }
 // Пакет A (аудит P0): дубликаты глоссария, печать из тёмной темы, goGlossary, warmsim/oee, Рис. 6, шапка/pq2
@@ -225,6 +225,31 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
   const m13txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm13').blocks);
   const m14txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm14').blocks);
   ok(m2txt.includes('18/16/13') && m2txt.includes('ISO 4406') && m4txt.includes('Mg₃N₂') && m4txt.includes('Bogdanoff') && m7txt.includes('Kohlstädt') && m8txt.includes('6,8 %') && m8txt.includes('~75 %') && m12txt.includes('Cool-Spray') && m13txt.includes('Cuadrado') && m14txt.includes('1,4 с') && vCol[1] === '4.3', 'Этап 3 сверки и v4.3: ISO 4406, Ar/N₂ бифильмы, 3D CFD vкр, вакуум/усталость, Cool-Spray, Лейденфрост, Kowalczyk');
+}
+
+
+// ILL-04. Те же функции, которые вызывают рисунки и виджеты пособия.
+{
+  const start = main.indexOf("const ILL=(()=>{");
+  const end = main.indexOf("const FIGS={", start);
+  const ill = vm.runInNewContext(main.slice(start, end) + "\nILL");
+  const first = ill.stage(), second = ill.stage();
+  const ids = s => [...s.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  const check = ok;
+  check(!/NaN|undefined|Infinity/.test(first) && first.includes('role="img"'), "ILL-04 · роль и конечные координаты");
+  check(ids(first).length > 0 && ids(first).every(id => !ids(second).includes(id)), "ILL-04 · независимые SVG для урока и печати");
+
+  for (const [compare, fixed] of [["motion", "high"], ["motion", "low"], ["volume", "high"]]) {
+    const s = {compare, fixed};
+    const before = ill.airFrame(s, false), after = ill.airFrame(s, true);
+    check(Math.abs(after - before - 0.001) < 1e-8, "HP07 · соседние кадры " + compare + fixed);
+    check(!ill.hpDraw({...s, t: before}).includes('data-pocket=') &&
+      ill.hpDraw({...s, t: after}).includes('data-pocket='), "HP07 · момент захвата " + compare + fixed);
+  }
+  const warm = ill.warmSeries(25, 230, 4), cold = ill.warmSeries(25, 230, 12);
+  check(warm.entry === 6 && warm.stable === 15 && cold.entry === 17 && cold.stable === -1, "HP15 · независимые события прогрева");
+  check(ill.warmSeries(25, 300, 4).stable < 0 && ill.warmSeries(25, 150, 4).entry < 0, "HP15 · цель вне окна");
+  check(!/первый годный цикл/i.test(main) && main.includes("Допуск серии не подтверждён"), "HP15 · модель не выдаёт допуск");
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);
