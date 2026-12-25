@@ -330,6 +330,18 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
     const sample=calc({[id]:value});
     check(!sample.ok && sample.id===id && !ill.pqPlot(sample) && !("q" in sample),"HP13 · снятие результата при "+id+" = "+String(value));
   }
+// ILL-06. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[2, ["Заливка", "Заполнение"]], [12, ["1 · Отливка", "2 · Подвод", "3 · Перелив", "4 · Исключить"]], [16, ["Недостаток", "Норма", "Избыток"]], [18, ["Округлая", "Разветвлённая", "Смешанная"]], [34, ["Алюминий", "Биметалл"]], [35, ["Сомкнуто", "После отвода", "Зазор"]], [36, ["Форма и отливка", "Порошок и грунт"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-06 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-06 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-06 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-06 · ${n} · геометрия и пояснения`);
+    });
+  }
+
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);

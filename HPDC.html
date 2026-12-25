@@ -604,6 +604,31 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
 }
 .iCalc .iToggle input{margin-right:6px}
 .iCalc .iFields input[type=range]{height:44px}
+
+/* ILL-06 */
+.iFrame.iNew.iCut .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.iCut .iSection{min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.iCut .iSection b{display:block;text-align:center;padding:7px 4px;font:700 1rem/1.35 var(--txt);color:var(--ink)}
+.iCut .iSection svg.ill{width:100%;height:auto;margin:auto}
+.iCut .iLive .seg{margin-top:0;margin-bottom:0}
+.iCut .seg button{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 6px);min-height:44px}
+.iCut .iNodes{columns:2;column-gap:2em;padding:0 6px 0 2.1em;margin:2px 0;font:400 .94rem/1.45 var(--txt);color:var(--body)}
+.iCut .iNodes li{break-inside:avoid}
+.iCut .iNodes li::marker{font-weight:bold;color:var(--accent)}
+@media screen and (max-width:670px){
+ .iFrame.iNew.iCut .iArt{grid-template-columns:minmax(0,1fr)}
+ .iCut .iNodes{columns:1}
+}
+@media print{
+ .iFrame.iNew.iCut{break-inside:auto!important;page-break-inside:auto!important}
+ .iFrame.iNew.iCut .iPair{break-inside:avoid;page-break-inside:avoid;margin:0 0 9pt}
+ .iCut .iPrint .iSection svg.ill{max-height:47mm}
+ .iCut .iPrint .iSection b,.iCut .iNodes{font-size:9.5pt;color:#111}
+ .iCut .iPrint .iArt{margin-bottom:4pt}
+ .iCut .iPrint .iSection{background:white}
+}
+
+
 </style>
 </head>
 <body data-part="1">
@@ -930,7 +955,7 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'HP'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=7;
-const captions={"13": "Рабочая точка P–Q²", "7": "Волна в камере прессования", "15": "Прогрев формы и контроль первой отливки"};
+const captions={"2": "Машина в продольном разрезе", "12": "Усилие запирания и проекция", "16": "Распыление смазки", "18": "Морфология пор", "34": "Оснастка секции", "35": "Разъёмы формы и защита выступа", "36": "Глубокий межрёберный паз","13": "Рабочая точка P–Q²", "7": "Волна в камере прессования", "15": "Прогрев формы и контроль первой отливки"};
 const basis="M6 · сравнение режимов в камере прессования. В исходном рисунке одновременно меняются уровень заливки и форма волны. В образце эти два сравнения можно провести раздельно.";
 const note="На каком шаге воздух теряет связь с выходом из втулки?";
 const stage=()=>hpDraw(st.HP07);
@@ -1495,6 +1520,264 @@ function printCalc(frame){
   <div class="iLegend">${pqLegend(nominal)}</div>${pqVerdict(m,mode)}<p>${[...frame.querySelectorAll('.iReserve span')].map(e=>esc(e.textContent)).join(' · ')}</p>${pqTable(m)}<p>${pqSource}</p>`:problemText(m);
 }
 
+// ILL-06. Один набор геометрий и пояснений для экрана, печати и встроенных проверок.
+const cuts={},cutChoices={};
+const plane=(name,draw,h=226)=>({name,draw,h});
+const axis=(x,y,u,v)=>line(x,y,u,v,'dim',1.45,'14 4 3 4');
+const tag=(x,y,t,X,Y,c='accent')=>line(x,y,X,Y,c,1.8)+dot(X,Y,3.2,c)+badge(x,y,t,c,Math.max(32,14*String(t).length+12),30,20);
+const zone=(x,y,w,h,c='accent')=>rect(x,y,w,h,'none',c,2.4,2,'stroke-dasharray="6 3"');
+const mark=(x,y,c='bad')=>line(x-8,y-8,x+8,y+8,c,4)+line(x-8,y+8,x+8,y-8,c,4);
+const big=(x,y,t,c='ink')=>txt(x,y,t,c,21,1);
+function cutFrame(n,i=0,model){
+ const c=cuts[n],s=c.states[i];
+ return c.draw(i,model).map(({name,draw,h})=>'<div class="iSection"><b>'+esc(name)+'</b>'+
+  svg(324,h,s[0]+' · '+name+'. '+s[1],draw,false,code(n))+'</div>').join('');
+}
+function cutSummary(n,i){
+ const [title,seen,why,verify]=cuts[n].states[i];
+ return '<strong>'+esc(title)+'</strong><p><b>На схеме</b> · '+esc(seen)+'</p><p><b>'+ (cuts[n].diagnostic?'Гипотеза':'Как читать') +'</b> · '+esc(why)+'</p><p><b>Проверка</b> · '+esc(verify)+'</p>';
+}
+function cutBody(n,inside){
+ const c=cuts[n];
+ return '<p class="iQuestion">'+esc(c.question)+'</p><div class="iLive">'+
+  (c.states.length>1?'<div class="seg" role="group" aria-label="Сравнить варианты">'+c.states.map(([name],i)=>'<button type="button" data-cut="'+i+'" aria-pressed="'+(i===0)+'">'+esc(name)+'</button>').join('')+'</div>':'')+
+  inside+(c.legend||'')+'<div role="status" aria-atomic="true" class="iSummary">'+cutSummary(n,0)+'</div></div><div class="iPrint"></div>';
+}
+function printCut(n,model){
+ const c=cuts[n];
+ return (c.legend||'')+c.states.map((_,i)=>'<div class="iPair"><div class="iArt">'+cutFrame(n,i,model)+'</div>'+cutSummary(n,i)+'</div>').join('');
+}
+function drawCut(frame,i){
+ const n=+frame.dataset.fig;
+ cutChoices[n]=i;
+ for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
+ frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
+ frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+}
+function mountCuts(main){
+ for(const f of main.querySelectorAll('.iCut')){
+   if(cutChoices[f.dataset.fig])drawCut(f,cutChoices[f.dataset.fig]);
+   f.onclick=e=>{const b=e.target.closest('[data-cut]');if(b)drawCut(f,+b.dataset.cut)};
+ }
+}
+
+function castingCycle(p,fill){
+ const tip=fill?182:87;
+ let s=rect(12,104,68,64,p('steel'),'ink',2,3)+rect(18,114,55,44,'s2','edge',2)+
+  rect(46,114,9,44,p('tube'),'ink',2)+rect(55,130,tip-55,12,p('tube'),'ink',2)+
+  rect(22,37,35,53,p('tube'),'ink',2,16)+line(23,66,56,66,'ink',2)+line(36,90,36,113,'ink',3)+
+  path('M82 106H115V118H82ZM133 106H205V118H133ZM82 154H205V166H82Z','ink',1.8,p('steel'))+
+  rect(tip-7,118,11,36,p('tube'),'ink',2)+rect(206,66,24,112,p('steel'),'ink',2)+rect(230,66,26,112,p('steel'),'ink',2)+
+  rect(300,54,10,135,p('tube'),'ink',2)+series(2,j=>rect(190,54+127*j,121,7,p('tube'),'edge',2))+
+  path('M255 86L278 100L300 86M255 159L278 145L300 159M278 100V145','ink',5)+
+  series(2,j=>dot(278,100+j*45,5,'s1','ink',2))+axis(5,136,208,136);
+ const route='M'+(tip+4)+' 136H221V112H232V83H243';
+ s+=path(route,'ink',12)+path(route,'s1',8)+rect(tip+4,118,208-tip-4,36,'s1','edge',1.4)+
+   rect(224,78,17,29,'s1','ink',1.6)+
+   group(fill?'translate(-10 -17)':'translate(0 0)',path('M75 48L95 39L128 75L102 89L83 79Z','ink',2,p('steel'))+
+    path('M88 64L114 62L125 75L102 85Z','warn',1.4,'liquid'));
+ if(fill)s+=rect(tip+4,118,23,36,'liquid','warn',1.8)+path(route,'liquid',7)+rect(225,79,15,27,'liquid','warn',1.8)+arrow(118,95,178,95,'info',3);
+ else s+=path('M124 74V142','warn',8)+path('M124 74V142','liquid',5)+rect(91,140,117,14,'liquid','warn',1.7)+arrow(150,133,188,133,'info',2.4);
+ return s+zone(197,63,59,114)+tag(37,199,'1',46,160)+tag(36,19,'2',37,51)+tag(fill?128:96,198,'3',tip,149)+
+  tag(fill?168:155,198,'4',191,162)+tag(154,44,'5',111,61)+tag(277,27,'13',278,99)+tag(227,201,'А',227,176);
+}
+cuts[2]={
+ question:'Как металл попадает из камеры прессования в полость формы?',
+ states:[
+ ['Заливка','Дозатор над окном. Наконечник слева от окна. Расплав занимает нижнюю часть втулки.','Форма сомкнута. Участок 6 показывает место будущего пресс-остатка. Стояк и полость пока свободны.','Проследите связь от окна 5 до уровня металла во втулке 4. Сравните положение наконечника с кадром заполнения.'],
+ ['Заполнение','Наконечник прошёл окно. Металл заполняет стояк, щелевой питатель, полость и перелив.','В конце хода часть металла остаётся перед наконечником. Тонкий отвод из перелива предназначен для выхода газа.','Проследите непрерывный путь 4 → 6 → 7 → 8 → 9 → 10. Убедитесь, что плоскость разъёма осталась на месте.']
+ ],
+ legend:'<ol class="iNodes">'+['Гидроцилиндр впрыска','Гидроаккумулятор с N₂','Наконечник поршня','Камера прессования','Дозатор и заливочное окно','Зона пресс-остатка','Стояк и литниковый канал','Щелевой питатель','Полость отливки','Перелив и вентиляция','Неподвижная полуформа','Подвижная полуформа','Колонны и рычаги запирания'].map(t=>'<li>'+t+'</li>').join('')+'</ol>',
+ cap:'Холоднокамерная машина. Сталь дана в разрезе. А — увеличенный участок формы. Положение привода, сечения каналов и уровень металла условны.',
+ draw(i){return [
+  plane('Машина · продольный разрез',p=>castingCycle(p,i)),
+  plane('А · литниковый тракт',p=>{
+    const route='M15 165H124V117H163V61H225';
+    return rect(59,20,103,182,p('steel'),'ink',2)+rect(162,20,115,182,p('steel'),'ink',2)+
+     path(route,'ink',14)+path(route,i?'liquid':'s1',10)+rect(15,143,95,45,'s1','ink',1.6)+
+     rect(140,46,54,65,i?'liquid':'s1','ink',2,7)+rect(218,48,30,26,i?'liquid':'s1','ink',2,5)+
+     line(249,60,277,60,'ink',2)+axis(162,6,162,211)+
+     (i?rect(15,144,63,43,p('tube'),'edge',2)+rect(78,144,33,43,'liquid')+arrow(90,165,123,165,'ink',2.4,8)+arrow(124,155,124,122,'ink',2.4,7)+arrow(163,102,163,71,'ink',2.4,8):rect(15,171,94,16,'liquid','warn',1.5))+
+     tag(51,207,'6',93,174)+tag(215,176,'7',125,132)+tag(72,99,'8',147,117)+
+     tag(88,36,'9',150,62)+tag(297,60,'10',238,60)+tag(28,69,'11',78,73)+tag(293,130,'12',249,135);
+  })]}
+};
+cuts[12]={
+ question:'Какие участки передают усилие раскрытия на плоскость разъёма?',
+ states:[
+ ['1 · Отливка','Область 1 — металл отливки. Стрелка n перпендикулярна плоскости разъёма. Встречные стрелки над ней показывают запирание. На виде вдоль n виден силуэт с отверстием.','Учитывают площадь проекции металла. Габаритный прямоугольник включает пустые участки.','Совместите верхнюю и нижнюю границы силуэта с разрезом А–А.'],
+ ['2 · Подвод','2 — литниковый канал и пресс-остаток. Круг у нижнего края — торцевая проекция остатка.','Прибавляют только часть проекции, которая передаёт усилие раскрытия и не учтена ранее.','Проверьте стык с отливкой и исключите двойной счёт при наложении проекций.'],
+ ['3 · Перелив','Область 3 соединена с верхней частью полости.','Заполненный перелив увеличивает проекцию. Вентиляционный канал без металла в неё не входит.','Сопоставьте верхнюю ветвь на обоих видах. Суммарная область — объединение зон 1, 2 и 3.'],
+ ['4 · Исключить','Крестом отмечен сквозной проход, вдоль которого металл отсутствует на всей глубине.','Стальной знак перекрывает сечение. Площадь этого отверстия не входит в проекцию металла.','Проверьте направлением n, что отверстие сквозное. Для глухого углубления это исключение неприменимо.']
+ ],
+ cap:'Условный пример расчёта запирания. Штриховка выделяет выбранную область, крест — исключение. Для оценки силы используют суммарную площадь проекции и расчётное давление в полости.',
+ draw(i){
+  function areas(p,front){
+   const f=j=>j===i?p('hatch'):j===3?p('steel'):'al';
+   const shell=front?'M74 63H236V92H255V139H192V146H74Z':'M120 63H196V146H120Z';
+   let s=front?'':rect(62,23,96,185,p('steel'),'edge',2)+rect(158,23,96,185,p('steel'),'edge',2);
+   s+=rect(147,146,22,29,'s1')+(front?'':rect(67,169,102,36,'s1'))+path('M150 63V52H133V26H183V52H166V63Z','none',0,'s1')+path(shell,'none',0,'s1')+path(shell,'ink',2,f(0))+path('M147 146H169V174H147Z','ink',2,f(1))+
+    (front?dot(158,187,19,f(1),'ink',2):rect(67,169,102,36,f(1),'ink',2))+
+    path('M150 63V52H133V26H183V52H166V63Z','ink',2,f(2))+
+    (front?dot(158,102,20,'s1')+dot(158,102,20,f(3),'ink',2):rect(120,82,76,40,'s1')+rect(120,82,76,40,f(3),'ink',2))+
+    axis(158,10,158,219)+
+    mark(158,102)+tag(33,74,'1',133,71)+tag(289,186,'2',158,181)+tag(226,24,'3',178,40)+tag(284,106,'4',170,102,i===3?'bad':'accent');
+   return s+(front?big(128,22,'А')+big(128,217,'А'):arrow(15,140,102,140,'info',3)+arrow(8,40,58,40,'info',3)+arrow(308,40,258,40,'info',3)+big(30,124,'n','info'));
+  }
+  return [plane('А–А · разъём по вертикали',p=>areas(p,false)),plane('Проекция вдоль n',p=>areas(p,true))];
+ }
+};
+cuts[16]={
+ question:'Что остаётся на поверхности формы после прохода факела?',
+ states:[
+ ['Недостаток','В рамке А слой прерывается. Промежуток 1 — открытая поверхность стали.','Возможна неполная обработка из-за положения сопла или состояния поверхности.','Сопоставьте след факела с зоной прилипания. Проверьте подачу и расположение сопла по карте.'],
+ ['Норма','В той же зоне лежит непрерывный тонкий слой 2 без видимой лужи.','Это учебный ориентир распределения. По внешнему виду нельзя подтвердить дозу или температуру.','Сопоставьте расход за цикл и температуру поверхности с картой смазки.'],
+ ['Избыток','Над базовой линией виден локальный объём жидкости 3.','При избытке жидкости или недостаточном испарении во впадине может остаться вода.','Проверьте дозирование, продувку и отсутствие остатка перед следующим циклом по регламенту линии.']
+ ],
+ cap:'Один участок пресс-формы в трёх состояниях. Слева показан факел, справа — увеличенный разрез после распыления. Толщина слоя увеличена.',
+ draw(i){
+  function layer(full){
+   const t=i===0?'M25 121H96V133H25ZM199 133V121H299V133H199Z':
+    i===1?'M25 121H299V133H25Z':'M25 121H75C115 121 121 75 162 75S209 121 249 121H299V133H25Z';
+   return group(full?'translate(0 0)':'translate(81 107) scale(.5)',path(t,'info',2,'wash'));
+  }
+  return [
+   plane('Сопло и пятно распыления',p=>rect(125,13,74,32,p('tube'),'ink',2)+path('M137 45H187L175 67H149Z','ink',2,p('steel'))+
+    path('M156 68L38 172M168 68L286 172','info',2,'none','stroke-dasharray="6 4"')+
+    series(7,k=>{const count=(i+1)*2+k%2;return series(count,j=>dot(162+(j-(count-1)/2)*(k+1)*3.9,78+13*k,2.4,'info'))})+
+    rect(23,174,278,36,p('steel'),'ink',2)+layer(false)+zone(89,140,146,52)+tag(265,92,'А',233,141)),
+   plane('А · остаточный слой',p=>rect(25,133,274,64,p('steel'),'ink',2)+layer(true)+tag(161,35,i+1,161,[132,125,94][i]))
+  ];
+ }
+};
+function poreShape(i){
+ const gas=oval(157,111,58,50,'s1','ink',3)+dot(231,157,15,'s1','ink',2);
+ const shrink='M53 90L109 98L92 53L131 91L149 86L171 44L169 90L205 81L238 57L220 88L263 92L209 105L187 133L219 173L176 152L169 187L147 137L113 166L125 120L70 150L101 113Z';
+ return i===0?gas:i===1?path(shrink,'ink',2.4,'s1'):path('M65 120C53 58 145 41 166 95L187 87L216 48L208 93L267 79L218 118L248 153L199 132L170 175L169 125C150 186 80 165 65 120Z','ink',2.6,'s1');
+}
+cuts[18]={
+ diagnostic:true,question:'Какие границы видны на шлифе и что ещё нужно проверить?',
+ states:[
+ ['Округлая','У полости плавные края, рядом меньшая округлая полость.','Возможна газовая пористость. По форме сечения состав газа установить нельзя.','Изучите соседние сечения и сопоставьте место дефекта с последними зонами заполнения, вентиляцией и данными о расплаве.'],
+ ['Разветвлённая','Узкие угловатые ответвления расходятся в нескольких направлениях.','Возможна междендритная усадка. Похожую границу даёт раскрытая оксидная складка из ML13.','Проверьте связь с дендритной структурой и тепловым узлом. Изучите стенки на присутствие оксида.'],
+ ['Смешанная','Округлая часть переходит в узкие ответвления с резкими углами.','Газ и усадка могли действовать совместно. На одной плоскости возможна и случайная близость двух полостей.','Проследите связь ветвей на серии сечений или по томограмме. Сопоставьте с данными по заполнению и затвердеванию.']
+ ],
+ cap:'Условные сечения без масштаба. Это схемы признаков, не металлографические снимки. Для привязки к образцу нужны источник, место шлифа, метод наблюдения и масштабная линейка.',
+ draw(i){return [
+  plane('Схема · сечение отливки',p=>path('M21 86H105V30H260V86H303V163H242V202H120V163H21Z','ink',2,p('al'))+
+    rect(130,73,112,81,'s2','edge')+group('translate(130 73) scale(.35)',poreShape(i))+
+    zone(129,72,114,83)+tag(74,49,'А',131,74)),
+  plane('А · контур полости',p=>rect(14,23,296,180,'s2','edge',2,3)+poreShape(i))]
+ }
+};
+function toolingPair(p,bi,open){
+ const shift=open?55:0;
+ let s=axis(162,4,162,220);
+ for(const side of [-1,1]){
+  const m=side===-1?'translate(0 0)':'translate(324 0) scale(-1 1)';
+  s+=group(m,rect(62-shift,38,53,113,p('steel'),'ink',2)+
+   (open?arrow(58,30,16,30,'info',3):''));
+ }
+ s+=rect(115,38,94,113,p('al'),'ink',2)+
+  series(5,j=>rect(208,48+20*j,22,10,p('al'),'ink',1.8))+
+  rect(103,46,13,96,'liquid','ink',1.8)+series(2,j=>rect(230,46+j*80,14,14,'liquid','ink',1.6,2));
+ if(bi){
+  s+=rect(135,30,54,130,p('steel'),'ink',2)+rect(148,29,28,133,'s1','ink',2);
+  for(const a of [0,1]){
+   const y=a?(open?169:95):(open?4:23);
+   s+=rect(150,y,24,open?(a?45:20):70,p('tube'),'ink',2,2);
+  }
+  if(open)s+=arrow(162,24,162,4,'info',3,7)+arrow(162,174,162,212,'info',3);
+  s+=tag(open?79:31,93,'В',140,95)+tag(234,197,'Д',171,open?186:153);
+ }else{
+  s+=rect(144,48,36,105,'s1','ink',2)+rect(145,open?165:49,34,open?50:136,p('tube'),'ink',2);
+  if(open)s+=arrow(162,169,162,212,'info',3);
+  s+=tag(77,186,'С',151,179)+tag(235,185,'О',179,150);
+ }
+ return s+tag(86,19,'П',109,57)+tag(272,20,'Л',238,52);
+}
+cuts[34]={
+ question:'Что выходит из канала при раскрытии формы, а что остаётся в отливке?',
+ states:[
+ ['Алюминий','П — подвод через щель по высоте. Л — переливы у концов рёбер. Стержень С формирует вертикальный канал.','При извлечении стержня снизу остаётся отверстие О. Его закрывают позже при механообработке.','На разнесённом виде найдите свободный канал и выход под заглушку. Сопоставьте с MW08.'],
+ ['Биметалл','Отливка охватывает стальную вставку В с обратной штриховкой. Д — внутренние оправки. П — подвод, Л — переливы.','Оправки поддерживают вставку при литье. Их убирают, стальная часть остаётся внутри алюминия.','Проследите границу вставки на обоих видах. Направление и последовательность ходов сверяют с чертежом оснастки.']
+ ],
+ cap:'Условная продольная схема. Полуформы разнесены в стороны. На втором виде извлекаемые стержни показаны укороченными. Литниковая система ещё не обрезана.',
+ draw(i){return [plane('Оснастка сомкнута',p=>toolingPair(p,i,false)),plane('Разнесённый вид',p=>toolingPair(p,i,true))]}
+};
+function sideSlides(p,opened){
+ let s='';
+ for(const side of [-1,1]){
+  const x=opened?9:55;
+  s+=group(side<0?'translate(0 0)':'translate(324 0) scale(-1 1)',
+    group(`translate(${x} 59)`,rect(0,0,45,103,p('part'),'ink',2)+
+     path('M0 0L17 -14H62L45 0Z','ink',1.8,p('tube'))+path('M45 0L62 -14V89L45 103Z','ink',1.8,'edge'))+
+     arrow(x+28,107,x-6,107,'info',3,10));
+  s+=tag(side<0?41:295,195,side<0?'П1':'П2',side<0?x+22:302-x,144);
+ }
+ s+=rect(96,148,132,34,p('tube'),'ink',2,14)+oval(228,165,8,16,p('steel'),'ink',2)+
+   rect(230,151,31,28,p('tube'),'ink',2)+oval(261,165,8,14,'s1','ink',2)+zone(223,144,52,42)+tag(213,204,'А',242,180);
+ for(const x of [133,190]){
+  s+=rect(x-19,74,38,86,p('tube'),'ink',2,4)+oval(x,74,19,10,p('steel'),'ink',2)+oval(x,74,10,5,'s1','ink',2)+
+   rect(x-9,opened?19:37,18,36,p('part'),'ink',2)+
+   (opened?'':rect(x-9,74,18,72,'none','edge',1.6,0,'stroke-dasharray="6 4"'))+axis(x,6,x,176)+arrow(x,44,x,7,'info',2.8);
+ }
+ return s;
+}
+function cutoff(p,i){
+ let s=axis(14,129,309,129);
+ for(const m of [0,1])s+=group(m?'translate(0 258) scale(1 -1)':'translate(0 0)',
+  rect(26,83,247,21,p('steel'),'ink',2)+rect(26,39,103,44,p('al'),'ink',2)+
+  (i===1?'':rect(129,i===2?47:57,114,26,p('steel'),'ink',2))+
+  (i===2?path('M129 73L210 77L253 83H129Z','bad',2,p('al')):'')+
+  (i===1?line(129,82,243,82,'accent',4):''));
+ return s+tag(98,20,'Al',83,55)+tag(196,20,i===2?'Г':i?'С':'П',171,i===2?78:82)+tag(286,45,'Ст',258,95);
+}
+cuts[35]={
+ question:'Какие элементы освобождают вставку и как сохраняют стальной выпуск под сварку?',
+ states:[
+ ['Сомкнуто','П1 и П2 — ползуны по сторонам двух труб. Штрихом показаны скрытые части дорнов. В разрезе А поясок П прилегает к стали Ст.','Поясок ограничивает затекание алюминия Al на выступающий участок. Стрелки указывают направления отвода.','Проверьте положение двух осей, плоскость контакта и опору выпуска по чертежу конкретной формы.'],
+ ['После отвода','Ползуны разведены, оба дорна выведены. С — свободный участок стального выпуска.','Площадка остаётся доступной для последующей сварки. Схема показывает конечные положения, порядок ходов не задан.','Проверьте длину свободного участка, чистоту стали и отсутствие смятия по документации на изделие.'],
+ ['Зазор','Увеличенный зазор под пояском заполнен язычком алюминия Г.','Возможны износ или несовпадение поверхностей. Похожий след бывает при деформации выпуска.','Сопоставьте след облоя с прилеганием оснастки и проверьте овальность стальной трубы.']
+ ],
+ cap:'Условный пример двухтрубной вставки, без привязки к серийной модели. Оси и ходы ползунов и дорнов требуют сверки с конструкторской документацией. Зазор увеличен.',
+ draw(i){return [plane('Оснастка · косой вид',p=>sideSlides(p,i===1)),plane('А · выпуск вдоль оси',p=>cutoff(p,i))]}
+};
+
+function grooveProfile(mode,p){
+ // Одинаковая геометрия HP36 и PC17. Вход, середина и корень на одних отметках.
+ const face='M27 67H120V181Q120 191 130 191H194Q204 191 204 181V67H297';
+ let s=path(face+'V216H27Z','ink',2,p(mode==='die'?'steel':'al'));
+ const primer=mode==='duplex';
+ if(primer){
+   const bed='M27 62H125V181Q125 186 130 186H194Q199 186 199 181V62H297';
+   s+=path(bed,'ink',10)+path(bed,'s1',7)+path(bed,'info',3,'none','stroke-dasharray="3 4"');
+ }
+ for(const mirror of [0,1]){
+  const t=mirror?'translate(324 0) scale(-1 1)':'translate(0 0)';
+  if(mode==='die')s+=group(t,path('M27 63H124V123','info',6)+path('M124 138V150','info',4)+arrow(86,12,138,55,'info',2.4));
+  else s+=group(t,group(primer?'translate(9 -9)':'translate(0 0)',
+   path('M27 67V58H91Q140 39 138 70Q129 92 122 143L120 155V67Z','ink',1.8,'accent')+
+   series(4,k=>dot(76+k*18,23+(k%2)*12,3.8,'edge'))));
+ }
+ if(mode==='die')s+=path('M143 188H169','info',4);
+ return s+tag(81,99,'1',120,78)+tag(81,148,'2',120,130)+tag(250,176,'3',162,191);
+}
+cuts[36]={
+ question:'Что видно у входа в паз, в середине стенки и у корня?',
+ states:[
+ ['Порошок и грунт','На обеих схемах одинаковый паз отливки. Сплошная полоса — порошок с наплывом у входа. На правом виде тонкий контур с прерывистой линией — грунт.','Глубина может экранироваться при электростатическом напылении. Справа показан возможный результат катодного электроосаждения грунта (KTL) перед нанесением порошка.','На поперечном шлифе проверьте отдельно толщину и сплошность обоих слоёв в точках 1, 2 и 3. Сравните с требованиями к системе покрытия.']
+ ],
+ cap:'Условные толщины. 1 — вход, 2 — середина, 3 — корень. Покрытие в глубине требует проверки на изделии. Вывод о стойкости или соответствии DIN 55900 требует протокола испытаний.',
+ draw(){return [plane('Отливка · один порошок',p=>grooveProfile('single',p)),plane('Отливка · KTL и порошок',p=>grooveProfile('duplex',p))]}
+};
+{
+ const g=cuts[36],finish=g.draw;
+ g.states.unshift(['Форма и отливка','Слева сталь пресс-формы и след распыления смазки с пропусками. Справа алюминиевая отливка с порошковой краской на входе в паз.','Смазку наносят перед литьём. При окраске уже готовой детали поле у кромок может затруднять осаждение в глубине. Это разные операции.','На форме проверьте смачивание и остаток влаги. На отливке сравните толщины по глубине и откройте вид «Порошок и грунт».']);
+ g.draw=i=>i?finish():[plane('Сталь формы · смазка',p=>grooveProfile('die',p)),plane('Отливка · один порошок',p=>grooveProfile('single',p))];
+ g.cap='Геометрия для сравнения с PC17 условна. 1 — вход, 2 — середина, 3 — корень. KTL — пример катодного грунтования. В описанном в M27 процессе используется анодное грунтование. Полноту покрытия проверяют отдельно.';
+}
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
@@ -1508,6 +1791,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ if(cuts[n])return '<div class="blk figwrap iFrame iNew iCut" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+cutBody(n,inside)+'<div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  // Расчёт и иллюстрация имеют один набор полей. WID остаётся в указателе поиска.
  if(n===13)return '<div class="blk figwrap iFrame iNew iCalc" data-fig="'+n+'" data-ill="'+k+'" data-widget="pq2" role="group" aria-label="'+title+'">'+
    head+'<div class="w-body">'+pqBody(inside)+'</div><div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
@@ -1592,6 +1877,10 @@ function configure(){
  root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCut')){
+   frame.querySelector('.iPrint').innerHTML=printCut(+frame.dataset.fig,frame.cutModel);
+   frame.classList.add('has-print');
+ }
  for(const frame of document.querySelectorAll('.iCalc')){
    frame.querySelector('.iPrint').innerHTML=printCalc(frame);
    frame.classList.add('has-print');
@@ -1615,6 +1904,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ mountCuts(main);
  if(!initialized){
    initialized=true;
    main.addEventListener('click',sceneClick);
@@ -1656,7 +1946,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {connectCalc,pqModel,pqBase,pqPlot,pqScale,drawPQ,block,mount,stage,warmChart,warmSeries,airFrame,hpDraw,
+return {connectCalc,pqModel,pqBase,pqPlot,pqScale,drawPQ,cutFrame,printCut,block,mount,stage,warmChart,warmSeries,airFrame,hpDraw,
  sceneFrame,sceneRow,printScene,feedState,injection};
 })();
 
@@ -1715,221 +2005,7 @@ b+=RC(x,288,160,82,"fS2",`stroke="var(--${sc})" stroke-width="1.1"`,9)+T(x+80,30
 });
 b+=T(360,390,"локальная инструкция участка и паспорт машины всегда имеют приоритет над учебными схемами","tD ts","middle");
 return S(720,402,b);},
-2:()=>{let b=`<defs>`+
-`<pattern id="f1-htA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<pattern id="f1-htB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<pattern id="f1-htIA" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--line2)" stroke-width=".9" opacity=".48"/></pattern>`+
-`<pattern id="f1-htIB" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--line2)" stroke-width=".9" opacity=".48"/></pattern>`+
-`<linearGradient id="f1-cylV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="28%" stop-color="#fff" stop-opacity=".08"/><stop offset="65%" stop-color="#000" stop-opacity=".06"/><stop offset="100%" stop-color="#000" stop-opacity=".34"/></linearGradient>`+
-`<linearGradient id="f1-cylH" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".26"/><stop offset="32%" stop-color="#fff" stop-opacity=".05"/><stop offset="72%" stop-color="#000" stop-opacity=".08"/><stop offset="100%" stop-color="#000" stop-opacity=".30"/></linearGradient>`+
-`<linearGradient id="f1-pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="50%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".22"/></linearGradient>`+
-`<linearGradient id="f1-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".62"/><stop offset="40%" stop-color="#ffa828" stop-opacity=".46"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".40"/></linearGradient>`+
-`<linearGradient id="f1-oil" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cyan)" stop-opacity=".18"/><stop offset="100%" stop-color="var(--blue)" stop-opacity=".34"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Устройство холоднокамерной машины ЛПД (продольный разрез)","tI tb","middle");
-// === СТАНИНА, ОПОРЫ И НАПРАВЛЯЮЩИЕ ===
-b+=L(14,348,706,348,"ln");
-for(let x=20;x<=700;x+=18)b+=L(x,348,x-5,353,"ln");
-[36,164,332,526,650].forEach(x=>{b+=RC(x,342,26,6,"fDim",'stroke="var(--line2)" stroke-width="1"',1);});
-b+=RC(22,318,656,24,"fS","sL",3)+RC(22,318,656,24,"fN",'fill="url(#f1-cylV)"',3);
-// Облегчающие окна жёсткости в литой станине
-[[42,324,88,12],[146,324,116,12],[278,324,70,12],[370,324,132,12],[518,324,142,12]].forEach(([x,y,w,h])=>{b+=RC(x,y,w,h,"fS2",'stroke="var(--line2)" stroke-width=".9"',2);});
-// Направляющие скольжения подвижной плиты и опора узла впрыска
-b+=RC(350,312,296,6,"fDim",'stroke="var(--line2)" stroke-width="1"',1)+RC(350,312,296,6,"fN",'fill="url(#f1-cylV)"',1);
-b+=RC(32,256,16,62,"fS","sL",1)+RC(114,256,16,62,"fS","sL",1)+RC(24,254,114,6,"fS2","sL",1);
-b+=`<path d="M48,318 L48,296 L70,318 Z M114,318 L114,296 L92,318 Z" class="fS2 sL"/>`;
-b+=RC(186,252,14,66,"fS","sL",1)+RC(180,248,26,6,"fS2","sL",1);
-b+=T(204,333,"станина","tD ts","middle")+T(436,333,"направляющие станины","tD ts","middle");
-// === ПЛИТЫ МАШИНЫ (неподвижная, подвижная, задняя упорная) ===
-// Неподвижная плита (x=324..350)
-b+=RC(324,76,26,242,"fS","sL",2)+RC(324,76,26,242,"fN",'fill="url(#f1-pl)"',2);
-// Подвижная плита (x=522..546) с опорными башмаками и удлинёнными втулками
-b+=RC(522,76,24,236,"fS","sL",2)+RC(522,76,24,236,"fN",'fill="url(#f1-pl)"',2);
-b+=RC(516,306,36,6,"fA",'opacity=".55" stroke="var(--line2)" stroke-width="1"',1);
-b+=RC(518,82,32,16,"fS2","sL",2)+RC(518,286,32,16,"fS2","sL",2);
-// Задняя упорная плита (x=646..670)
-b+=RC(646,76,24,242,"fS","sL",2)+RC(646,76,24,242,"fN",'fill="url(#f1-pl)"',2);
-// === КОЛОННЫ (верхняя и нижняя) С РЕЗЬБОЙ И ГАЙКАМИ ===
-[85,289].forEach(y=>{
-b+=RC(312,y,370,10,"fDim",'stroke="var(--line2)" stroke-width="1"',1)+RC(312,y,370,10,"fN",'fill="url(#f1-cylV)"',1);
-// Гайки колонн на неподвижной и зубчатые гайки регулировки на задней плите
-b+=RC(313,y-4,11,18,"fS2","sL",1)+L(313,y+1,324,y+1,"ln")+L(313,y+9,324,y+9,"ln");
-b+=RC(670,y-5,12,20,"fS2","sL",1)+L(670,y-1,682,y-1,"ln")+L(670,y+3,682,y+3,"ln")+L(670,y+7,682,y+7,"ln")+L(670,y+11,682,y+11,"ln");
-// Резьбовые штрихи на концах
-[308,310,684,686].forEach(tx=>b+=L(tx,y+1,tx,y+9,"ln"));
-});
-// === УЗЕЛ ПРЕСС-ФОРМЫ (неподвижная и подвижная полуформы в разрезе) ===
-// Прихваты крепления формы к плитам
-[[346,104],[346,280],[518,104],[518,280]].forEach(([x,y])=>{b+=RC(x,y,8,4,"fDim","sL",1);});
-// Неподвижная полуформа (обойма +45° + вставка мелкая +45°)
-b+=RC(350,108,64,172,"fS2","sL",2)+RC(350,108,64,172,"fN",'fill="url(#f1-htA)"',2);
-b+=RC(368,124,46,138,"fS","sL",1)+RC(368,124,46,138,"fN",'fill="url(#f1-htIA)"',1);
-// Подвижная полуформа (обойма -45° + вставка мелкая -45°)
-b+=RC(414,108,74,172,"fS2","sL",2)+RC(414,108,74,172,"fN",'fill="url(#f1-htB)"',2);
-b+=RC(414,124,56,138,"fS","sL",1)+RC(414,124,56,138,"fN",'fill="url(#f1-htIB)"',1);
-// Направляющая колонка и втулка формы (верх и низ)
-b+=RC(404,113,22,6,"fDim","sL",1)+RC(414,112,12,8,"fA",'opacity=".35" stroke="var(--line2)" stroke-width=".9"',1);
-b+=RC(404,269,22,6,"fDim","sL",1)+RC(414,268,12,8,"fA",'opacity=".35" stroke="var(--line2)" stroke-width=".9"',1);
-// Каналы охлаждения в разрезе полуформ (голубые круги)
-[[380,136],[380,156],[380,248],[462,136],[462,248],[462,266]].forEach(([x,y])=>{
-b+=CC(x,y,4,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.3"')+CC(x,y,1.4,"fC");
-});
-// Коробка выталкивателей: опорные брусья, плита толкателей, штифты и гидровыталкиватель
-b+=RC(488,108,34,18,"fS","sL",1)+RC(488,108,34,18,"fN",'fill="url(#f1-htB)"',1);
-b+=RC(488,262,34,18,"fS","sL",1)+RC(488,262,34,18,"fN",'fill="url(#f1-htB)"',1);
-b+=RC(488,126,34,136,"fS2",'opacity=".45"',0);
-// Двойная плита выталкивателей (прижимная + опорная)
-b+=RC(501,134,6,120,"fA",'opacity=".65" stroke="var(--acc)" stroke-width="1.1"',1);
-b+=RC(507,134,7,120,"fA",'opacity=".45" stroke="var(--acc)" stroke-width="1.1"',1);
-// Толкатели с головками (3 шт., вплотную к отливке) + контртолкатель
-[[444,148],[454,190],[446,210]].forEach(([x0,y])=>{b+=L(x0,y,501,y,"ac")+RC(501,y-2.5,3,5,"fA","",0);});
-b+=L(414,250,501,250,"ln","3 2")+RC(501,247.5,3,5,"fDim","",0);
-// Шток и цилиндр гидровыталкивателя сквозь подвижную плиту
-b+=RC(514,190,46,8,"fDim",'stroke="var(--line2)" stroke-width="1"',1)+RC(514,190,46,8,"fN",'fill="url(#f1-cylV)"',1);
-b+=RC(546,182,17,24,"fS2","sL",2)+RC(546,182,17,24,"fN",'fill="url(#f1-cylV)"',2)+L(559,182,559,206,"ln");
-// === ПГА (ГИДРОАККУМУЛЯТОР N₂) И ГИДРОБЛОК ===
-// Стойка и хомут крепления ПГА
-b+=RC(26,104,5,94,"fS","sL",1)+RC(29,116,49,6,"fS2","sL",1);
-// Баллон ПГА с полусферическими днищами и разрезом (N₂ / разделитель / масло)
-b+=RC(34,74,40,90,"fS2","sL",18)+RC(34,74,40,90,"fN",'fill="url(#f1-cylH)"',18);
-b+=`<path d="M39,92 A15,15 0 0 1 69,92 V117 H39 Z" class="fC" opacity=".28"/>`;
-b+=`<path d="M39,125 H69 V146 A15,15 0 0 1 39,146 Z" fill="url(#f1-oil)" stroke="var(--blue)" stroke-width=".9"/>`;
-// Плавающий поршень-разделитель с уплотнениями
-b+=RC(39,117,30,8,"fS","sL",1)+L(39,120,69,120,"cy")+L(39,123,69,123,"cy");
-b+=T(54,104,"N₂","tC ts","middle");
-// Заправочный вентиль и манометр сверху ПГА
-b+=RC(51,67,6,7,"fS","sL",1)+CC(54,59,7.5,"fS2","sL")+L(54,59,58,55,"ac")+CC(54,59,1.3,"fA");
-b+=T(54,46,"ПГА","tC ts","middle");
-// Трубопровод с запорным блоком к гидроблоку
-b+=RC(50,164,8,14,"fS","sL",1)+RC(46,168,16,6,"fS2","sL",1);
-// Гидроблок и быстродействующий клапан на цилиндре
-b+=RC(48,178,66,20,"fS2","sL",2)+RC(114,182,12,12,"fB",'opacity=".45" stroke="var(--blue)" stroke-width="1"',2);
-b+=L(54,178,54,198,"cy")+L(86,178,86,198,"cy")+CC(70,188,3.2,"fS","sL")+CC(100,188,3.2,"fS","sL");
-// === ГИДРОЦИЛИНДР ВПРЫСКА + МУЛЬТИПЛИКАТОР (ось y=226) ===
-b+=RC(26,198,112,56,"fS","sL",3)+RC(26,198,112,56,"fN",'fill="url(#f1-cylV)"',3);
-// Торцевые крышки со стяжными шпильками и гайками
-b+=RC(26,196,12,60,"fS2","sL",2)+RC(126,196,12,60,"fS2","sL",2);
-b+=L(38,200,126,200,"ln")+L(38,252,126,252,"ln");
-[[24,200],[24,252],[140,200],[140,252]].forEach(([x,y])=>{b+=RC(x-2,y-2.5,4,5,"fDim","sL",0);});
-// Вырез (разрез) гильзы: масло + поршень мультипликатора + главный поршень
-b+=RC(38,205,88,42,"fS2",'stroke="var(--line2)" stroke-width="1"',1)+RC(38,205,88,42,"fN",'fill="url(#f1-oil)"',1);
-b+=RC(46,207,13,38,"fS","sL",1)+L(49,207,49,245,"ln")+L(56,207,56,245,"ln");
-b+=RC(59,221,23,10,"fDim",'stroke="var(--line2)" stroke-width=".9"',0);
-b+=RC(82,207,15,38,"fB",'opacity=".55" stroke="var(--blue)" stroke-width="1.2"',1)+L(86,207,86,245,"bl")+L(93,207,93,245,"bl");
-// Сальниковый узел, шток, разрезная муфта и водоохлаждаемый шток плунжера
-b+=RC(138,214,10,24,"fS","sL",1);
-b+=RC(97,219,60,14,"fDim",'stroke="var(--line2)" stroke-width="1"',0)+RC(97,219,60,14,"fN",'fill="url(#f1-cylV)"',0);
-b+=RC(155,213,14,26,"fS2","sL",2)+L(162,213,162,239,"ln")+CC(159,218,1.5,"fDim")+CC(166,218,1.5,"fDim")+CC(159,234,1.5,"fDim")+CC(166,234,1.5,"fDim");
-b+=RC(169,220,28,12,"fDim",'stroke="var(--line2)" stroke-width="1"',0)+RC(169,220,28,12,"fN",'fill="url(#f1-cylV)"',0);
-b+=L(169,226,209,226,"cy","3 2");
-// === КАМЕРА ПРЕССОВАНИЯ (ВТУЛКА В РАЗРЕЗЕ) И ПОРШЕНЬ ===
-// Верхняя и нижняя толстостенные стенки втулки (с разрывом под заливочное окно x=230..258)
-b+=RC(186,204,44,8,"fS2","sL",1)+RC(186,204,44,8,"fN",'fill="url(#f1-htA)"',1);
-b+=RC(258,204,70,8,"fS2","sL",1)+RC(258,204,70,8,"fN",'fill="url(#f1-htA)"',1);
-b+=RC(186,240,142,8,"fS2","sL",1)+RC(186,240,142,8,"fN",'fill="url(#f1-htA)"',1);
-// Крепёжный фланец камеры у неподвижной плиты + воронка заливочного окна
-b+=RC(314,196,10,60,"fS","sL",1);
-b+=PP("M226,199 L230,204 M262,199 L258,204","ln",1.4);
-// Внутренний канал камеры
-b+=RC(186,212,142,28,"fS2",'opacity=".55"',0);
-// Наконечник поршня (с фаской, внутренним каналом охлаждения и канавками уплотнения)
-b+=`<path d="M197,213 H216 L219,216 V236 L216,239 H197 Z" class="fB" opacity=".68" stroke="var(--blue)" stroke-width="1.3"/>`;
-b+=`<path d="M197,213 H216 L219,216 V236 L216,239 H197 Z" fill="url(#f1-cylV)"/>`;
-b+=L(204,213,204,239,"ln")+L(211,213,211,239,"ln")+PP("M197,223 H210 Q213,226 210,229 H197","cy",1.1);
-// Расплав Al в камере (волна ~50% заполнения + блик мениска)
-b+=`<path d="M219,224 C244,219 266,225 294,221 C312,218 322,220 328,219 V240 H219 Z" class="fW" opacity=".82"/>`;
-b+=`<path d="M219,224 C244,219 266,225 294,221 C312,218 322,220 328,219 V240 H219 Z" fill="url(#f1-melt)"/>`;
-b+=PP("M219,224 C244,219 266,225 294,221 C312,218 322,220 328,219","wn",1.6);
-// === КОВШ-ДОЗАТОР НА ШАРНИРНОЙ РУКЕ И РЕАЛИСТИЧНАЯ СТРУЯ РАСПЛАВА ===
-// Шарнирная рука дозатора с вилкой захвата (слева) и наклонённый керамический ковш с носиком справа
-b+=PP("M170,104 L204,116 L218,132","ln",3.2)+CC(170,104,4.2,"fS","sL")+CC(204,116,3.5,"fS","sL");
-// Наклонённая чаша ковша (носик ровно над заливочным окном x=244, y=144)
-b+=`<path d="M214,120 L248,141 L243,147 L232,155 Q214,154 209,138 Z" class="fS2 sL"/>`;
-// Горизонтальное зеркало расплава внутри наклонённого ковша
-b+=`<path d="M215,134 L246,141 L232,152 Q217,151 213,138 Z" class="fW" opacity=".88"/>`;
-b+=`<path d="M215,134 L246,141 L232,152 Q217,151 213,138 Z" fill="url(#f1-melt)"/>`;
-// Шарнир крепления вилки к ковшу
-b+=CC(216,134,3,"fS","sL");
-// Непрерывная параболическая струя расплава с носика прямо в заливочное окно + всплеск
-b+=`<path d="M244,141 Q247,145 247,162 L246,222 H241 L242,162 Q242,147 240,143 Z" class="fW" opacity=".88"/>`;
-b+=`<path d="M244,141 Q247,145 247,162 L246,222 H241 L242,162 Q242,147 240,143 Z" fill="url(#f1-melt)"/>`;
-b+=PP("M235,221 Q243.5,217 252,221","wn",1.3);
-b+=T(224,96,"дозатор","tD ts","middle");
-// === ПРЕСС-ОСТАТОК, ЛИТНИКОВАЯ СИСТЕМА, ПОЛОСТЬ, ПЕРЕЛИВЫ И ВЕНТЫ ===
-// Пресс-остаток (biscuit) + рассекатель
-b+=`<path d="M328,212 H360 Q366,212 366,218 V234 Q366,240 360,240 H328 Z" class="fW" opacity=".90" stroke="var(--warn)" stroke-width="1.2"/>`;
-b+=`<path d="M328,212 H360 Q366,212 366,218 V234 Q366,240 360,240 H328 Z" fill="url(#f1-melt)"/>`;
-// Стояк и литниковый коллектор (плавный подъём вверх к питателю)
-b+=`<path d="M364,222 L404,218 V182 H414 V228 L364,233 Z" class="fW" opacity=".88" stroke="var(--warn)" stroke-width="1"/>`;
-b+=`<path d="M364,222 L404,218 V182 H414 V228 L364,233 Z" fill="url(#f1-melt)"/>`;
-// Питатель (суженный щелевой подвод в полость)
-b+=RC(410,178,12,7,"fW",'opacity=".98" stroke="var(--warn)" stroke-width="1"',0);
-// Реалистичная профилированная полость корпусной отливки (стенки, ребро, бобышка)
-b+=`<path d="M420,136 H444 V152 H454 V196 H446 V222 H428 V192 H420 Z" class="fW" opacity=".82" stroke="var(--warn)" stroke-width="1.3"/>`;
-b+=`<path d="M420,136 H444 V152 H454 V196 H446 V222 H428 V192 H420 Z" fill="url(#f1-melt)"/>`;
-// Внутренний знак-выступ в полости для реализма стенки
-b+=RC(430,156,12,28,"fS","sL",2);
-// Переливы (верхний и нижний-боковой, без пересечения с толкателями) + волнистый вентканал под колонной
-b+=RC(422,128,6,8,"fC",'opacity=".45"',0)+RC(418,113,26,15,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.2"',3);
-b+=PP("M431,113 l-3,-2.5 l6,-2.5 l-6,-2.5 l3,-2.5","cy",1.5)+ARU(431,97,"fC");
-b+=RC(436,222,6,6,"fC",'opacity=".45"',0)+RC(428,228,22,13,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.1"',2)+L(450,234,458,234,"cy","2 2");
-// === ПЯТИТОЧЕЧНЫЙ КОЛЕННО-РЫЧАЖНЫЙ УЗЕЛ ЗАПИРАНИЯ ===
-// Гидроцилиндр запирания на задней плите + шток к крейцкопфу
-b+=RC(670,178,36,32,"fS","sL",3)+RC(670,178,36,32,"fN",'fill="url(#f1-cylV)"',3);
-b+=RC(674,182,28,24,"fS2",'stroke="var(--line2)" stroke-width=".9"',1)+RC(674,182,28,24,"fN",'fill="url(#f1-oil)"',1);
-b+=RC(686,184,7,20,"fB",'opacity=".55" stroke="var(--blue)" stroke-width="1.1"',1);
-b+=RC(608,190,78,8,"fDim",'stroke="var(--line2)" stroke-width="1"',0)+RC(608,190,78,8,"fN",'fill="url(#f1-cylV)"',0);
-// Крейцкопф (ползун)
-b+=RC(594,174,16,40,"fS2","sL",3)+RC(594,174,16,40,"fN",'fill="url(#f1-pl)"',3);
-// Проушины на подвижной и задней плитах
-[[546,122],[546,250],[638,122],[638,250]].forEach(([x,y])=>{b+=RC(x,y,8,16,"fS2","sL",2);});
-// Массивные кованые рычаги (верхняя и нижняя пара + шатуны к крейцкопфу)
-b+=`<path d="M550,124 L596,130 L596,142 L550,136 Z" class="fS sL"/>`;
-b+=`<path d="M596,130 L642,124 L642,136 L596,142 Z" class="fS sL"/>`;
-b+=`<path d="M592,136 L601,136 L606,178 L597,178 Z" class="fS2 sL"/>`;
-b+=`<path d="M550,252 L596,246 L596,258 L550,264 Z" class="fS sL"/>`;
-b+=`<path d="M596,246 L642,252 L642,264 L596,258 Z" class="fS sL"/>`;
-b+=`<path d="M592,252 L601,252 L606,210 L597,210 Z" class="fS2 sL"/>`;
-// Шарнирные пальцы со втулками
-[[550,130],[596,136],[642,130],[602,179],[550,258],[596,252],[642,258],[602,209]].forEach(([x,y])=>{
-b+=CC(x,y,4.6,"fS2","sL")+CC(x,y,2.2,"fA");
-});
-// === ОСИ, НАПРАВЛЕНИЯ ДВИЖЕНИЯ И ЛИНИЯ РАЗЪЁМА ===
-b+=L(414,50,414,288,"ac","6 3")+T(414,43,"линия разъёма","tA ts","middle");
-b+=L(126,166,184,166,"ac")+ARR(192,166)+T(155,159,"ход поршня","tA ts","middle");
-b+=L(532,48,660,48,"ln")+ARR(668,48,"fDim")+ARL(524,48,"fDim")+T(596,42,"запирание и раскрытие формы","tD ts","middle");
-// === НОМЕРА УЗЛОВ (1–13) С ЧЁТКИМИ ВЫНОСКАМИ ===
-const mk=(x,y,n,tx,ty)=>{
-if(tx!==undefined){b+=L(x,y,tx,ty,"ln")+CC(tx,ty,2.2,"fA");}
-b+=CC(x,y,8.8,"fA",'stroke="var(--bg)" stroke-width="1.3"')+`<text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="10" class="tInv">${n}</text>`;
-};
-mk(80,286,1,80,254);
-mk(102,104,2,74,104);
-mk(196,286,3,207,239);
-mk(268,286,4,268,248);
-mk(290,122,5,244,142);
-mk(300,178,6,342,222);
-mk(388,262,7,392,216);
-mk(366,174,8,412,182);
-mk(474,174,9,446,174);
-mk(452,66,10,434,116);
-mk(370,66,11,370,112);
-mk(504,66,12,504,138);
-mk(596,66,13,596,132);
-// === ЛЕГЕНДА И УСЛОВНЫЕ ОБОЗНАЧЕНИЯ ===
-b+=L(20,362,700,362,"ln");
-// Цветовая шкала материалов (компактная строка)
-b+=RC(24,371,12,9,"fS2","sL",2)+RC(24,371,12,9,"fN",'fill="url(#f1-htA)"',2)+T(42,379,"сталь (разрез)","tD ts");
-b+=RC(132,371,12,9,"fW",'opacity=".85" stroke="var(--warn)" stroke-width="1"',2)+T(150,379,"расплав Al","tD ts");
-b+=RC(224,371,12,9,"fN",'fill="url(#f1-oil)" stroke="var(--blue)" stroke-width="1"',2)+T(242,379,"гидрожидкость","tD ts");
-b+=RC(338,371,12,9,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1"',2)+T(356,379,"газ N₂ / переливы и венты","tD ts");
-b+=CC(518,375.5,4,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.2"')+CC(518,375.5,1.4,"fC")+T(528,379,"каналы охлаждения формы","tD ts");
-b+=L(20,388,700,388,"ln","3 4");
-// 3 колонки пронумерованных узлов (1–13)
-b+=T(24,406,"1 — гидроцилиндр впрыска и мультипликатор","tD ts")+T(24,422,"2 — ПГА (гидроаккумулятор N₂)","tD ts")+T(24,438,"3 — наконечник поршня","tD ts")+T(24,454,"4 — камера прессования (втулка)","tD ts")+T(24,470,"5 — дозатор и заливочное окно","tD ts");
-b+=T(262,406,"6 — пресс-остаток (biscuit)","tD ts")+T(262,422,"7 — стояк и литниковый коллектор","tD ts")+T(262,438,"8 — питатель (щелевой подвод)","tD ts")+T(262,454,"9 — полость и отливка","tD ts");
-b+=T(472,406,"10 — переливы и вентканалы","tD ts")+T(472,422,"11 — неподвижная полуформа","tD ts")+T(472,438,"12 — подвижная полуформа и толкатели","tD ts")+T(472,454,"13 — коленно-рычажный узел и колонны","tD ts");
-return S(720,484,b);},
+2:()=>ILL.cutFrame(2),
 3:()=>{let b=T(360,19,"Структура времени цикла холоднокамерного ЛПД (пример 32 с) и резервы OEE","tI tb","middle");
 // Горизонтальная циклограмма (x=32..688, w=656 -> 20.5 px/с; сумма = 32,0 с)
 const x0=32,sc=20.5;
@@ -2351,98 +2427,7 @@ b+=RC(252,240,216,66,"fS2",'stroke="var(--bad)" stroke-width="1.2"',8)+T(360,258
 b+=RC(482,240,216,66,"fS2",'stroke="var(--warn)" stroke-width="1.2"',8)+T(590,258,"Подпрессовка · задержка pм","tW ts","middle")+T(590,275,"проверить давление N₂ ПГА,","tD ts","middle")+T(590,290,"клапан и утечки гидротракта","tD ts","middle");
 return S(720,316,b);},
 11:()=>ILL.sceneFrame(11,0),
-12:()=>{let b=`<defs>`+
-`<pattern id="f10-htA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<pattern id="f10-htB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<pattern id="f10-core" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--line2)" stroke-width=".9" opacity=".45"/></pattern>`+
-`<linearGradient id="f10-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".52"/><stop offset="45%" stop-color="#ffa828" stop-opacity=".44"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".38"/></linearGradient>`+
-`<linearGradient id="f10-pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".14"/><stop offset="50%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".22"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Усилие запирания: баланс сил в разрезе формы и проецируемая площадь Aпр","tI tb","middle");
-// === ВЕРХНЯЯ ЧАСТЬ: РАЗРЕЗ ПОЛУФОРМ И ПЛИТ ПОД ДАВЛЕНИЕМ ПОДПРЕССОВКИ (y=36..218) ===
-// Колонны машины (верх и низ)
-b+=RC(126,52,372,7,"fDim",'opacity=".55" stroke="var(--line2)" stroke-width=".8"',1)+RC(126,196,372,7,"fDim",'opacity=".55" stroke="var(--line2)" stroke-width=".8"',1);
-// Неподвижная и подвижная плиты машины
-b+=RC(132,46,20,164,"fS","sL",2)+RC(132,46,20,164,"fN",'fill="url(#f10-pl)"',2);
-b+=RC(472,46,20,164,"fS","sL",2)+RC(472,46,20,164,"fN",'fill="url(#f10-pl)"',2);
-// Полуформы со встречной штриховкой (+45° / -45°)
-b+=RC(152,64,148,128,"fS2","sL",3)+RC(152,64,148,128,"fN",'fill="url(#f10-htA)"',3);
-b+=RC(300,64,172,128,"fS2","sL",3)+RC(300,64,172,128,"fN",'fill="url(#f10-htB)"',3);
-b+=T(224,44,"неподвижная полуформа","tD ts","middle")+T(386,44,"подвижная полуформа","tD ts","middle");
-// Камера прессования слева + пресс-остаток + литник + полость отливки со знаком сквозного отверстия + верхний перелив
-b+=RC(102,162,50,18,"fS2","sL",1)+RC(102,166,184,10,"fW",'opacity=".85"',0);
-// Пресс-остаток у разъёма (x=276..300, y=158..182)
-b+=RC(276,158,24,24,"fW",'opacity=".92" stroke="var(--warn)" stroke-width="1.2"',2)+RC(276,158,24,24,"fN",'fill="url(#f10-melt)"',2);
-// Стояк/литник вдоль разъёма вверх + питатель
-b+=RC(292,138,14,24,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1"',0)+RC(296,134,12,6,"fW",'opacity=".98"',0);
-// Полость отливки (верхний и нижний контур вокруг стального знака сквозного отверстия!)
-b+=`<path d="M300,88 H346 V142 H300 Z" class="fW" opacity=".80" stroke="var(--warn)" stroke-width="1.3"/>`;
-b+=`<path d="M300,88 H346 V142 H300 Z" fill="url(#f10-melt)"/>`;
-// Стальной знак сквозного отверстия (сталь по стали — давления на разъём нет!)
-b+=RC(300,108,46,14,"fS","sL",1)+RC(300,108,46,14,"fN",'fill="url(#f10-core)"',1);
-// Верхний перелив на линии разъёма
-b+=RC(300,72,22,12,"fC",'opacity=".38" stroke="var(--cyan)" stroke-width="1.2"',2)+L(311,84,311,88,"cy");
-// Линия разъёма (вертикальная плоскость проекции!)
-b+=L(300,54,300,206,"ac","6 3")+T(300,214,"плоскость разъёма","tA ts","middle");
-// Гидростатические стрелки давления металла pм В ОБЕ СТОРОНЫ (распирают полуформы!)
-[[98],[132],[168]].forEach(([y])=>{
-b+=L(296,y,278,y,"bd")+ARL(272,y,"fD")+L(304,y,322,y,"bd")+ARR(328,y,"fD");
-});
-// Внешние силы запирания Fз (СЖИМАЮТ полуформы навстречу друг другу) и сила раскрытия Fр
-b+=L(32,128,122,128,"gd")+ARR(130,128,"fG")+T(76,109,"усилие запирания","tG ts","middle")+T(76,122,"Fз ≥ Fр × K","tG","middle");
-b+=L(590,128,502,128,"gd")+ARL(494,128,"fG")+T(646,109,"запирание (КРМ)","tG ts","middle")+T(646,122,"Fз удерживает","tG ts","middle");
-// Сила раскрытия Fр (стремится раскрыть подвижную полуформу вправо)
-b+=L(494,158,566,158,"bd")+ARR(574,158,"fD")+T(642,152,"сила раскрытия","tB ts","middle")+T(642,166,"Fр = pм × Aпр","tB","middle");
-// Выноски элементов в разрезе
-b+=L(322,78,368,78,"cy")+T(372,81,"перелив","tC ts");
-b+=L(346,115,368,115,"ln")+T(372,118,"знак (сквозн. отв.)","tD ts");
-b+=L(346,134,368,138,"wn")+T(372,141,"отливка (pм)","tW ts");
-b+=L(276,162,250,148,"ln")+T(246,150,"пресс-остаток","tD ts","end");
-// === НИЖНЯЯ ЧАСТЬ: ПРОЕКЦИЯ НА ПЛОСКОСТЬ РАЗЪЁМА (y=224..506) ===
-b+=L(22,224,698,224,"ln");
-b+=T(360,240,"Проекция на плоскость разъёма (вид по оси раскрытия) — площадь силуэта Aпр","tI tb","middle");
-// Габаритный прямоугольник (пунктир) и размерные линии L и H
-b+=PP("M72,254 H406 V456 H72 Z","ln",1.5,"5 4");
-b+=T(80,267,"габаритный прямоугольник L × H (НЕ площадь Aпр!)","tW ts");
-// Левая размерная линия H
-b+=L(52,254,52,456,"ln")+L(46,254,58,254,"ln")+L(46,456,58,456,"ln")+T(42,358,"H","tD ts","end");
-// Нижняя размерная линия L
-b+=L(72,470,406,470,"ln")+L(72,464,72,476,"ln")+L(406,464,406,476,"ln")+T(239,486,"ширина габарита L (габарит завышает Aпр на 25–60 %)","tD ts","middle");
-// Силуэт всей литейной системы (вид спереди по оси раскрытия):
-// 1) Пресс-остаток (круг слева внизу)
-b+=CC(104,414,22,"fW",'opacity=".82" stroke="var(--warn)" stroke-width="1.6"')+CC(104,414,22,"fN",'fill="url(#f10-melt)"')+T(104,417,"ост.","tI ts","middle");
-// 2) Веерный литник + питатели
-b+=`<path d="M124,404 L168,364 V422 L124,424 Z" class="fW" opacity=".82" stroke="var(--warn)" stroke-width="1.4"/>`;
-b+=`<path d="M124,404 L168,364 V422 L124,424 Z" fill="url(#f10-melt)"/>`;
-b+=T(146,440,"литник","tD ts","middle");
-// 3) Корпусная отливка (сложный силуэт с ушками и выступом)
-b+=`<path d="M168,314 H206 V294 H258 V314 H338 Q364,314 364,340 V414 Q364,440 338,440 H194 Q168,440 168,414 Z" class="fW" opacity=".72" stroke="var(--warn)" stroke-width="2"/>`;
-b+=`<path d="M168,314 H206 V294 H258 V314 H338 Q364,314 364,340 V414 Q364,440 338,440 H194 Q168,440 168,414 Z" fill="url(#f10-melt)"/>`;
-// 4) Сквозные отверстия (вырезаны — штриховка стали знаков, ВЫЧИТАЮТСЯ из Aпр!)
-b+=CC(206,374,15,"fS2","sL")+CC(206,374,15,"fN",'fill="url(#f10-core)"');
-b+=CC(324,374,15,"fS2","sL")+CC(324,374,15,"fN",'fill="url(#f10-core)"');
-b+=RC(242,344,46,60,"fS2","sL",8)+RC(242,344,46,60,"fN",'fill="url(#f10-core)"',8);
-b+=T(265,371,"сквозное","tD ts","middle")+T(265,383,"отв. (−)","tB ts","middle");
-b+=T(232,332,"отливка (+)","tI ts","middle");
-// 5) Три перелива по периметру (ВКЛЮЧАЮТСЯ в Aпр!)
-b+=RC(276,277,64,21,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.4"',5)+L(308,298,308,314,"cy")+T(308,291,"перелив (+)","tC ts","middle");
-b+=RC(374,328,24,50,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.4"',5)+L(364,353,374,353,"cy");
-b+=RC(374,392,24,42,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1.4"',5)+L(364,413,374,413,"cy");
-// === ПРАВАЯ КАРТОЧКА: СОСТАВ Aпр, ФОРМУЛЫ И ПРИМЕР МОДУЛЯ 10 ===
-b+=RC(428,262,270,194,"fS2","sL",9);
-b+=T(442,283,"Что входит в площадь Aпр","tA ts");
-b+=T(442,301,"+ отливка (проекция силуэта)","tG ts");
-b+=T(442,317,"+ литники, питатели и пресс-остаток","tG ts");
-b+=T(442,333,"+ все переливы и вакуумные каналы","tC ts");
-b+=T(442,349,"− сквозные отверстия (сталь по стали)","tB ts");
-b+=L(442,360,684,360,"ln","3 3");
-b+=T(442,378,"Fр = pм × Aпр   ·   Fз = Fр × K","tI");
-b+=T(442,394,"pм — пиковое давление подпрессовки!","tB ts");
-b+=L(442,404,684,404,"ln","3 3");
-b+=T(442,421,"Пример (модуль 10):","tA ts");
-b+=T(442,436,"1200 см² × 70 МПа × 1,15 ≈ 985 тс","tI ts");
-b+=T(442,450,"машина 900 тс → облой · нужна ≥ 1000 тс","tW ts");
-return S(720,498,b);},
+12:()=>ILL.cutFrame(12),
 13:()=>ILL.pqPlot(ILL.pqBase),
 14:()=>{let b=`<defs>`+
 `<pattern id="f12-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
@@ -2496,131 +2481,9 @@ b+=RC(370,298,330,64,"fS2",'stroke="var(--cyan)" stroke-width="1.2"',8);
 b+=T(535,317,"переохлаждение зоны (< 180 °C)","tC","middle")+T(535,335,"недолив · холодные спаи · нечёткий рельеф","tD ts","middle")+T(535,351,"→ снизить расход, подогреть контур или уменьшить спрей","tC ts","middle");
 return S(720,374,b);},
 15:()=>ILL.warmChart(),
-16:()=>{let b=`<defs>`+
-`<pattern id="f14-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<linearGradient id="f14-c0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--warn)" stop-opacity=".28"/><stop offset="100%" stop-color="var(--warn)" stop-opacity=".04"/></linearGradient>`+
-`<linearGradient id="f14-c1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cyan)" stop-opacity=".35"/><stop offset="100%" stop-color="var(--ok)" stop-opacity=".10"/></linearGradient>`+
-`<linearGradient id="f14-c2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cyan)" stop-opacity=".48"/><stop offset="100%" stop-color="var(--bad)" stop-opacity=".18"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Смазка пресс-формы: факел распыления, толщина плёнки и альтернативы","tI tb","middle");
-const panels=[
-[20,"1 · Недостаточно","tW","bad","сухие зоны → задир и приваривание"],
-[252,"2 · Оптимально (норма)","tG","ok","тонкая плёнка → лёгкий съём, защита"],
-[484,"3 · Избыток смазки","tB","bad","лужи и пар → поры, грязный вакуум"]
-];
-panels.forEach(([x,ttl,tc,sc,cons],pi)=>{
-const c=x+108;
-b+=RC(x,34,216,204,"fS2",`stroke="var(--${sc==="ok"?"ok":pi===0?"warn":"bad"})" stroke-width="${pi===1?"1.4":"1.1"}"`,9);
-b+=T(c,53,ttl,tc,"middle");
-// Реалистичная форсунка (корпус + сопло)
-b+=RC(c-8,62,16,9,"fDim","sL",2)+`<path d="M${c-11},71 H${c+11} L${c+6},83 H${c-6} Z" class="fS sL"/>`;
-// Конус факела распыления
-const spW=pi===0?48:pi===1?84:92;
-b+=`<path d="M${c-5},83 L${c-spW},166 H${c+spW} L${c+5},83 Z" fill="url(#f14-c${pi})"/>`;
-// Поверхность горячей стальной формы со штриховкой
-b+=RC(x+12,166,192,38,"fS","sL",2)+RC(x+12,166,192,38,"fN",'fill="url(#f14-ht)"',2)+T(c,189,"поверхность формы (~220 °C)","tD ts","middle");
-if(pi===0){
-[-38,-8,26].forEach(dx=>b+=L(c,83,c+dx,166,"wn","4 4"));
-// Разрывная плёнка + сухие пятна контакта
-b+=RC(x+22,162,36,4,"fW",'opacity=".75"',2)+RC(x+116,162,40,4,"fW",'opacity=".75"',2);
-b+=T(x+86,156,"сухо!","tB ts","middle")+T(x+178,156,"сухо!","tB ts","middle");
-}
-if(pi===1){
-[-72,-36,0,36,72].forEach(dx=>b+=L(c,83,c+dx,166,"cy","3 3"));
-// Равномерная тонкая защитная плёнка по всей поверхности
-b+=RC(x+16,161,184,5,"fG",'opacity=".88"',2);
-b+=T(c,152,"равномерная тонкая плёнка","tG ts","middle");
-}
-if(pi===2){
-[-82,-54,-26,0,26,54,82].forEach(dx=>b+=PP(`M${c},83 L${c+dx},166`,"cy",1.5));
-// Лужи жидкости + клубы пара вверх
-b+=RC(x+20,156,42,10,"fD",'opacity=".65"',5)+RC(x+86,152,52,14,"fD",'opacity=".65"',7)+RC(x+154,158,38,8,"fD",'opacity=".65"',4);
-b+=PP(`M${x+104},146 q6,-10 0,-20 M${x+118},144 q-5,-10 0,-20 M${x+170},150 q5,-10 0,-18`,"bd",1.6);
-b+=RC(x+148,106,48,14,"fS2",'opacity=".9"',4)+T(x+172,116,"пар H₂O","tB ts","middle")+T(x+112,162,"лужа","tI ts","middle");
-}
-b+=T(c,224,cons,"tD ts","middle");
-});
-// Полоса 5 параметров настройки распыления
-b+=T(360,259,"Толщину и однородность плёнки задают 5 параметров распыления (модуль 13)","tI ts","middle");
-[["концентрация",20],["расход / цикл",158],["время спрея",296],["угол и дистанция",434],["обдув остатков",572]].forEach(([t,x])=>{
-b+=RC(x,270,128,28,"fS2","sL",7)+T(x+64,288,t,"tD ts","middle");
-});
-// Альтернативы: MQL и электростатика
-b+=RC(20,312,680,52,"fS2",'stroke="var(--ok)" stroke-width="1.2"',9);
-b+=T(360,331,"Альтернативы водному спрею: MQL (микрораспыление) и электростатика (порошок / мокрая)","tG ts","middle");
-b+=T(360,349,"→ в разы меньше воды и пара, слабее термошок вставок (выше ресурс формы), чище вентканалы и вакуумный клапан","tD ts","middle");
-return S(720,376,b);},
+16:()=>ILL.cutFrame(16),
 17:()=>ILL.sceneFrame(17,0),
-18:()=>{let b=`<defs>`+
-`<radialGradient id="f15-gas" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="55%" stop-color="var(--cyan)" stop-opacity=".45"/><stop offset="100%" stop-color="var(--blue)" stop-opacity=".75"/></radialGradient>`+
-`<pattern id="f15-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".32"/></pattern>`+
-`<clipPath id="f15-c1"><circle cx="128" cy="108" r="50"/></clipPath>`+
-`<clipPath id="f15-c2"><circle cx="360" cy="108" r="50"/></clipPath>`+
-`<clipPath id="f15-c3"><circle cx="592" cy="108" r="50"/></clipPath>`+
-`</defs>`;
-b+=T(360,19,"Морфология и типичное расположение пор в отливках ЛПД (разрез / шлиф / КТ)","tI tb","middle");
-const cards=[
-[20,128,"1 · Газовая пора","tC","cyan","округлая, гладкие стенки","воздух · водород H₂ · пар смазки","последние зоны заполнения","и подповерхностный слой"],
-[252,360,"2 · Усадочная пористость","tB","bad","угловатая междендритная сеть","нехватка питания при усадке","массивные узлы и основания","рёбер (термические центры)"],
-[484,592,"3 · Смешанная пористость","tM","magenta","газ + усадка в одном узле","две группы причин совместно","горячий узел с захваченным","газом (исправлять обе причины)"]
-];
-const dend=(cx)=>{let s="";
-// Реалистичные ветви дендритов α-Al (светлый фон шлифа)
-s+=PP(`M${cx-28},62 L${cx-20},154 M${cx+24},62 L${cx+30},154`,"ln",2.2);
-[76,96,116,136].forEach(y=>{
-const x1=cx-28+(y-62)*0.087,x2=cx+24+(y-62)*0.065;
-s+=L(x1,y,x1-13,y-8,"ln")+L(x1,y,x1+12,y-8,"ln")+L(x2,y,x2-12,y-8,"ln")+L(x2,y,x2+13,y-8,"ln");
-});
-return s;};
-cards.forEach(([x,cx,ttl,tc,sc,m1,m2,loc1,loc2],i)=>{
-b+=RC(x,34,216,348,"fS2",`stroke="var(--${sc})" stroke-width="1.2"`,10);
-b+=T(cx,52,ttl,tc,"middle");
-// Круглый шлиф-микрофото
-b+=`<g clip-path="url(#f15-c${i+1})">`+RC(cx-52,56,104,104,"fS","",0)+RC(cx-52,56,104,104,"fN",'fill="url(#f15-ht)"',0);
-if(i===0){
-[[cx-18,92,10],[cx+14,82,7],[cx+24,114,12],[cx-24,126,6],[cx+2,136,8],[cx-34,108,5]].forEach(([a,c,r])=>{
-b+=CC(a,c,r,"fN",'fill="url(#f15-gas)" stroke="var(--cyan)" stroke-width="1.2"');
-});
-b+=`<ellipse cx="${cx-2}" cy="108" rx="13" ry="6.5" fill="url(#f15-gas)" stroke="var(--cyan)" stroke-width="1.2"/>`;
-}
-if(i===1){
-b+=dend(cx);
-b+=`<path d="M${cx-32},96 L${cx-14},104 L${cx-22},120 L${cx-4},126 L${cx-10},142 L${cx+6},144 L${cx+12},126 M${cx+2},84 L${cx-6},102 L${cx+16},108 L${cx+8},126 L${cx+26},134 L${cx+34},116" class="bd" fill="none" stroke-width="2.4"/>`;
-b+=`<polygon points="${cx-12},106 ${cx+4},104 ${cx+8},118 ${cx-4},124 ${cx-16},116" class="fD" opacity=".45" stroke="var(--bad)" stroke-width="1.2"/>`;
-}
-if(i===2){
-b+=dend(cx);
-b+=`<path d="M${cx-32},124 L${cx-16},112 L${cx-22},98 L${cx-4},104 L${cx-10},122 L${cx+6},132" class="bd" fill="none" stroke-width="2.3"/>`;
-[[cx+18,94,10],[cx+4,78,6],[cx+28,124,7],[cx-14,138,6]].forEach(([a,c,r])=>{
-b+=CC(a,c,r,"fN",'fill="url(#f15-gas)" stroke="var(--cyan)" stroke-width="1.2"');
-});
-}
-b+=`</g>`+CC(cx,108,50,"fN",`stroke="var(--${sc})" stroke-width="1.5"`);
-b+=T(cx,176,m1,tc,"middle")+T(cx,191,m2,"tD ts","middle");
-// Мини-разрез расположения в стенке детали (y=214..288)
-b+=L(x+14,204,x+202,204,"ln","3 3")+T(cx,218,"где искать в отливке:","tI ts","middle");
-if(i===0){
-// Тонкая стенка с потоком металла и пузырями в конце хода / под коркой
-b+=RC(x+16,246,184,36,"fS","sL",4)+L(x+26,236,x+168,236,"ac","4 3")+ARR(x+176,236);
-b+=T(x+96,232,"поток расплава →","tA ts","middle");
-[[x+164,254,4],[x+180,260,3.5],[x+188,270,4.5],[x+150,252,3]].forEach(([px,py,r])=>b+=CC(px,py,r,"fC",'opacity=".85"'));
-}
-if(i===1){
-// Тонкая стенка + массивная бобышка-узел с усадочной порой в центре
-b+=`<path d="M${x+16},254 H${x+146} V234 H${x+200} V284 H${x+16} Z" class="fS sL"/>`;
-b+=CC(x+172,262,14,"fW",'opacity=".25" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 2"');
-b+=PP(`M${x+162},266 l8,-8 l6,8 l10,-6`,"bd",2.2);
-}
-if(i===2){
-// Массивный узел: и усадка, и газовые поры рядом
-b+=`<path d="M${x+16},254 H${x+146} V234 H${x+200} V284 H${x+16} Z" class="fS sL"/>`;
-b+=CC(x+172,262,14,"fM",'opacity=".18" stroke="var(--magenta)" stroke-width="1" stroke-dasharray="3 2"');
-b+=PP(`M${x+164},266 l8,-7 l6,7 l8,-5`,"bd",2.2)+CC(x+134,264,4,"fC",'opacity=".85"')+CC(x+156,246,3.5,"fC",'opacity=".85"');
-}
-b+=T(cx,308,loc1,"tD ts","middle")+T(cx,322,loc2,"tD ts","middle");
-b+=T(cx,366,i===0?"0,1–3 мм · гладкий блеск":i===1?"междендритная сеть":"сочетание обеих форм","tD ts","middle");
-});
-return S(720,394,b);},
+18:()=>ILL.cutFrame(18),
 19:()=>ILL.sceneFrame(19,0),
 20:()=>{let b=`<defs>`+
 `<pattern id="f17-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".32"/></pattern>`+
@@ -3215,211 +3078,9 @@ b+=RC(484,y,218,48,"fS2",`stroke="var(--${c3})" stroke-width="1.2"`,7)+T(593,y+1
 });
 b+=T(360,364,"чем дальше по маршруту уходит скрытый литейный дефект, тем кратно выше потери трудоёмкости, энергии и материалов","tD ts","middle");
 return S(720,376,b);},
-34:()=>{let b=`<defs>`+
-`<pattern id="f29-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".36"/></pattern>`+
-`<linearGradient id="f29-melt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--acc2)" stop-opacity=".44"/><stop offset="55%" stop-color="#ffa828" stop-opacity=".48"/><stop offset="100%" stop-color="#fff5c0" stop-opacity=".55"/></linearGradient>`+
-`<linearGradient id="f29-cylH" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="45%" stop-color="#fff" stop-opacity=".02"/><stop offset="100%" stop-color="#000" stop-opacity=".30"/></linearGradient>`+
-`<linearGradient id="f29-cylV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="45%" stop-color="#fff" stop-opacity=".02"/><stop offset="100%" stop-color="#000" stop-opacity=".30"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Оснастка и критические зоны литья секции радиатора в пресс-форме","tI tb","middle");
-// Два главных блока сравнения (левый — алюминиевая форма, правый — биметалл на дорнах)
-b+=RC(18,34,336,404,"fS2",'stroke="var(--line2)" stroke-width="1.1"',10)+RC(366,34,336,404,"fS2",'stroke="var(--line2)" stroke-width="1.1"',10);
-b+=T(186,53,"Алюминиевая секция в пресс-форме","tI","middle")+T(534,53,"Биметалл: стальной сердечник на дорнах","tI","middle");
-// =========================================================================
-// === ЛЕВАЯ ПАНЕЛЬ: АЛЮМИНИЕВАЯ СЕКЦИЯ В ФОРМЕ (x=28..344, y=64..304) ===
-// =========================================================================
-// Стальной блок пресс-формы со штриховкой
-b+=RC(28,64,316,242,"fS","sL",8)+RC(28,64,316,242,"fN",'fill="url(#f29-ht)"',8);
-// Литниковая система: пресс-остаток + вертикальный коллектор + 4 щелевых питателя по всей высоте
-b+=CC(58,274,14,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.3"')+CC(58,274,14,"fN",'fill="url(#f29-melt)"');
-b+=`<path d="M53,108 L63,112 V264 H53 Z" class="fW" opacity=".84" stroke="var(--warn)" stroke-width="1.1"/>`;
-[114,154,194,234].forEach(y=>{
-b+=RC(63,y,67,9,"fW",'opacity=".85" stroke="var(--warn)" stroke-width="1"',1)+RC(63,y,67,9,"fN",'fill="url(#f29-melt)"',1)+ARR(128,y+4.5,"fW");
-});
-// Полость секции (расплав Al с продольными рёбрами теплоотдачи)
-b+=RC(130,94,112,172,"fW",'opacity=".36" stroke="var(--warn)" stroke-width="1.5"',7)+RC(130,94,112,172,"fN",'fill="url(#f29-melt)"',7);
-// Внутренние линии тонких рёбер секции
-[144,158,214,228].forEach(rx=>{b+=L(rx,130,rx,236,"wn","3 3");});
-b+=T(186,86,"полость секции (Al)","tW ts","middle");
-// Верхний и нижний боковые стержни коллекторов (с упорами-заплечиками)
-b+=RC(120,108,132,18,"fB",'opacity=".62" stroke="var(--blue)" stroke-width="1.3"',3)+RC(120,108,132,18,"fN",'fill="url(#f29-cylV)"',3);
-b+=RC(120,236,132,18,"fB",'opacity=".62" stroke="var(--blue)" stroke-width="1.3"',3)+RC(120,236,132,18,"fN",'fill="url(#f29-cylV)"',3);
-// Длинный выдвижной стержень вертикального канала (с технологическим уклоном 0,5–1° + внутренний jet cooling!)
-b+=`<path d="M178,126 H194 L198,322 H174 Z" class="fB" opacity=".76" stroke="var(--blue)" stroke-width="1.5"/>`;
-b+=`<path d="M178,126 H194 L198,322 H174 Z" fill="url(#f29-cylH)"/>`;
-// Втулка-направляющая стержня в нижней стенке формы + коаксиальное охлаждение внутри стержня
-b+=RC(168,292,36,14,"fS2","sL",2);
-b+=L(186,136,186,320,"cy","4 3")+L(183,144,183,316,"bl");
-// Гидроцилиндр извлечения стержня снизу + стрелка хода извлечения
-b+=RC(166,322,40,28,"fS","sL",4)+RC(166,322,40,28,"fN",'fill="url(#f29-cylH)"',4)+RC(176,330,20,12,"fS2","sL",2);
-b+=L(216,314,216,342,"bl")+ARD(216,350,"fB");
-// 4 перелива и вента на торцах рёбер справа
-[112,152,192,232].forEach(y=>{
-b+=RC(242,y+5,11,6,"fC",'opacity=".45"',1)+RC(253,y,24,16,"fC",'opacity=".32" stroke="var(--cyan)" stroke-width="1.2"',3)+L(277,y+8,344,y+8,"cy","3 2");
-});
-// Подписи левой панели (все в чистых зонах!)
-b+=RC(34,70,84,26,"fS2",'opacity=".9"',4)+T(76,81,"щелевой подвод","tW ts","middle")+T(76,92,"по всей высоте","tD ts","middle");
-b+=T(58,300,"пресс-остаток","tD ts","middle");
-b+=RC(282,70,58,26,"fS2",'opacity=".9"',4)+T(311,81,"переливы","tC ts","middle")+T(311,92,"и венты","tC ts","middle");
-b+=RC(282,162,58,24,"fS2",'opacity=".9"',4)+T(311,172,"вывод газа","tD ts","middle")+T(311,183,"с рёбер","tD ts","middle");
-b+=L(196,266,238,284,"wn")+CC(196,266,2.3,"fW")+RC(238,274,102,26,"fS2",'opacity=".92"',4)+T(289,285,"отверстие под","tW ts","middle")+T(289,296,"донную заглушку","tW ts","middle");
-b+=T(186,368,"гидроизвлечение стержня (уклон + jet cooling)","tI ts","middle");
-b+=RC(30,380,312,46,"fS","sL",7)+T(186,397,"Тонкие рёбра требуют равномерного бокового подвода","tD ts","middle")+T(186,412,"и активного охлаждения длинного стержня","tD ts","middle");
-// =========================================================================
-// === ПРАВАЯ ПАНЕЛЬ: БИМЕТАЛЛ — СЕРДЕЧНИК НА ОПРАВКАХ-ДОРНАХ ===
-// =========================================================================
-b+=RC(376,64,316,242,"fS","sL",8)+RC(376,64,316,242,"fN",'fill="url(#f29-ht)"',8);
-// Боковой подвод Al-рубашки слева + переливы/венты справа (полная реальная оснастка!)
-b+=RC(386,138,8,90,"fW",'opacity=".75"',2);
-[144,180,216].forEach(y=>{b+=RC(394,y,74,8,"fW",'opacity=".75" stroke="var(--warn)" stroke-width=".9"',1)+ARR(466,y+4,"fW");});
-[144,180,216].forEach(y=>{b+=RC(600,y+2,10,5,"fC",'opacity=".4"',1)+RC(610,y-2,22,14,"fC",'opacity=".3" stroke="var(--cyan)" stroke-width="1.1"',3)+L(632,y+5,692,y+5,"cy","3 2");});
-// Полость алюминиевой рубашки вокруг стального сердечника
-b+=RC(468,92,132,176,"fW",'opacity=".32" stroke="var(--warn)" stroke-width="1.5"',7)+RC(468,92,132,176,"fN",'fill="url(#f29-melt)"',7);
-b+=T(534,84,"полость Al-рубашки","tW ts","middle");
-// H-образный стальной сердечник (толстостенная сварная труба) + внутренний канал
-b+=`<path d="M442,104 H626 V130 H550 V230 H626 V256 H442 V230 H518 V130 H442 Z" class="fB" opacity=".62" stroke="var(--blue)" stroke-width="1.5"/>`;
-b+=`<path d="M442,110 H626 V124 H544 V236 H626 V250 H442 V236 H524 V124 H442 Z" class="fS2"/>`;
-// Граница интерфейса Al–сталь (пунктир строго по контакту Al со сталью)
-b+=L(468,102,600,102,"wn","4 3")+L(468,258,600,258,"wn","4 3");
-b+=PP("M468,132 H516 V228 H468","wn",1.8,"4 3")+PP("M600,132 H552 V228 H600","wn",1.8,"4 3");
-// === СИСТЕМА ВНУТРЕННИХ ОПРАВОК-ДОРНОВ С ГИДРОПРИВОДАМИ И ЦЕНТРИРУЮЩИМИ КОНУСАМИ ===
-// Гидроцилиндры-ползуны привода дорнов слева и справа (верх и низ)
-[[378,108],[668,108],[378,234],[668,234]].forEach(([x,y])=>{b+=RC(x,y,22,18,"fS2","sL",3)+RC(x,y,22,18,"fN",'fill="url(#f29-cylV)"',3);});
-// Верхние левый и правый коллекторные дорны (с центрирующими конусами навстречу друг другу!)
-b+=`<path d="M400,112 H522 L528,117 L522,122 H400 Z" class="fA" opacity=".88" stroke="var(--acc)" stroke-width="1"/>`+`<path d="M400,112 H522 L528,117 L522,122 H400 Z" fill="url(#f29-cylV)"/>`;
-b+=`<path d="M668,112 H546 L540,117 L546,122 H668 Z" class="fA" opacity=".88" stroke="var(--acc)" stroke-width="1"/>`+`<path d="M668,112 H546 L540,117 L546,122 H668 Z" fill="url(#f29-cylV)"/>`;
-// Нижние левый и правый коллекторные дорны
-b+=`<path d="M400,238 H522 L528,243 L522,248 H400 Z" class="fA" opacity=".88" stroke="var(--acc)" stroke-width="1"/>`+`<path d="M400,238 H522 L528,243 L522,248 H400 Z" fill="url(#f29-cylV)"/>`;
-b+=`<path d="M668,238 H546 L540,243 L546,248 H668 Z" class="fA" opacity=".88" stroke="var(--acc)" stroke-width="1"/>`+`<path d="M668,238 H546 L540,243 L546,248 H668 Z" fill="url(#f29-cylV)"/>`;
-// Вертикальный распорный дорн внутри вертикальной стальной трубы (фиксируется конусами)
-b+=RC(529,124,10,112,"fA",'opacity=".88" stroke="var(--acc)" stroke-width="1"',2)+RC(529,124,10,112,"fN",'fill="url(#f29-cylH)"',2);
-// Стрелки внешнего давления подпрессовки pм (красные, снаружи на стальную трубу!)
-[164,196].forEach(y=>{
-b+=L(476,y,508,y,"bd")+ARR(516,y,"fD")+L(592,y,560,y,"bd")+ARL(552,y,"fD");
-});
-// Подписи правой панели (в чистых подложках, без наложений!)
-b+=RC(382,70,84,26,"fS2",'opacity=".92"',4)+T(424,81,"гидропривод","tA ts","middle")+T(424,92,"дорнов","tA ts","middle");
-b+=RC(604,70,84,26,"fS2",'opacity=".92"',4)+T(646,81,"центрирование","tA ts","middle")+T(646,92,"сердечника","tD ts","middle");
-b+=RC(382,268,94,26,"fS2",'opacity=".92"',4)+T(429,279,"подпрессовка","tB ts","middle")+T(429,290,"60–100 МПа снаружи","tB ts","middle");
-b+=L(476,274,492,202,"bd","3 2");
-b+=L(552,212,592,276,"wn")+CC(552,212,2.3,"fW")+RC(586,268,100,26,"fS2",'opacity=".92"',4)+T(636,279,"интерфейс Al–сталь","tW ts","middle")+T(636,290,"(подпор дорном)","tD ts","middle");
-b+=T(534,328,"Внутренние оправки-дорны центрируют сердечник","tI ts","middle");
-b+=T(534,344,"против сдвига струёй и держат pм против смятия трубы","tD ts","middle");
-b+=RC(378,380,312,46,"fS","sL",7)+T(534,397,"Без жёсткой фиксации на дорнах труба смещается","tB ts","middle")+T(534,412,"или деформируется давлением подпрессовки","tD ts","middle");
-// === ОБЩАЯ ЛЕГЕНДА И ПРИМЕЧАНИЕ ПО МНОГОГНЁЗДНОСТИ ===
-b+=L(18,448,702,448,"ln");
-b+=RC(22,456,12,9,"fS","sL",2)+RC(22,456,12,9,"fN",'fill="url(#f29-ht)"',2)+T(39,464,"форма (H13)","tD ts");
-b+=RC(114,456,12,9,"fW",'opacity=".65" stroke="var(--warn)" stroke-width="1"',2)+T(131,464,"расплав Al и литник","tD ts");
-b+=RC(244,456,12,9,"fB",'opacity=".65" stroke="var(--blue)" stroke-width="1"',2)+T(261,464,"стержень / сердечник","tD ts");
-b+=RC(386,456,12,9,"fA",'opacity=".88"',2)+T(403,464,"оправки-дорны","tD ts");
-b+=RC(494,456,12,9,"fC",'opacity=".35" stroke="var(--cyan)" stroke-width="1"',2)+T(511,464,"переливы и венты","tD ts");
-b+=L(608,460.5,624,460.5,"bd")+ARR(630,460.5,"fD")+T(636,464,"давление pм","tB ts");
-b+=T(360,484,"для многогнёздных форм (2–4 гнезда) питание, охлаждение и ход стержней/дорнов балансируют по каждому гнезду","tD ts","middle");
-return S(720,494,b);},
-35:()=>{let b=`<defs>`+
-`<pattern id="f35m-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".35"/></pattern>`+
-`<linearGradient id="f35m-melt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".55"/><stop offset="55%" stop-color="#ffa828" stop-opacity=".46"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".44"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Многоплоскостная пресс-форма (SUPReMO) и узел защиты стального выпуска под сварку","tI tb","middle");
-b+=RC(18,34,334,324,"fS2",'stroke="var(--acc)" stroke-width="1.1"',10)+RC(368,34,334,324,"fS2",'stroke="var(--line2)" stroke-width="1.1"',10);
-b+=T(185,53,"Многоплоскостной разъём 2-трубной секции","tI","middle")+T(535,53,"Стальной выпуск в отсечном пояске формы","tI","middle");
-// === ЛЕВАЯ ПАНЕЛЬ: 4-РАЗЪЁМНАЯ МАТРИЦА И 2 ОПРАВКИ-ДОРНА ===
-// Верхняя и нижняя полуматрицы
-b+=RC(96,68,178,44,"fS","sL",5)+RC(96,68,178,44,"fN",'fill="url(#f35m-ht)"',5)+T(185,88,"верхняя матрица","tD ts","middle");
-b+=RC(96,244,178,44,"fS","sL",5)+RC(96,244,178,44,"fN",'fill="url(#f35m-ht)"',5)+T(185,270,"нижняя матрица","tD ts","middle");
-// Левый и правый боковые ползуны П1 и П2
-b+=RC(32,116,62,124,"fS","sL",5)+RC(32,116,62,124,"fN",'fill="url(#f35m-ht)"',5)+RC(38,166,50,24,"fS2",'opacity=".9"',4)+T(63,181,"ползун П1","tA ts","middle");
-b+=RC(276,116,62,124,"fS","sL",5)+RC(276,116,62,124,"fN",'fill="url(#f35m-ht)"',5)+RC(282,166,50,24,"fS2",'opacity=".9"',4)+T(307,181,"ползун П2","tA ts","middle");
-// Стрелки разведения ползунов и полуформ
-b+=L(52,106,32,106,"ac")+ARL(26,106)+L(318,106,338,106,"ac")+ARR(344,106);
-// Скруглённая полость отливки SUPReMO с продольными конвекционными рёбрами
-b+=RC(102,116,166,124,"fW",'opacity=".38" stroke="var(--warn)" stroke-width="1.5"',26)+RC(102,116,166,124,"fN",'fill="url(#f35m-melt)"',26);
-[146,162,194,210].forEach(ry=>b+=L(110,ry,140,ry,"wn","3 2")+L(230,ry,260,ry,"wn","3 2"));
-// Два вертикальных стальных канала CORREX с двумя внутренними оправками-дорнами
-[162,208].forEach(cx=>{
-b+=CC(cx,178,18,"fN",'stroke="var(--warn)" stroke-width="1.3" stroke-dasharray="3 2"');
-b+=CC(cx,178,15.5,"fB",'opacity=".65" stroke="var(--blue)" stroke-width="1.4"');
-b+=CC(cx,178,9.5,"fA",'opacity=".9" stroke="var(--acc)" stroke-width="1.1"');
-});
-// 4 плоскости разъёма Р1..Р4
-b+=L(94,114,112,130,"bd","4 2")+L(276,114,258,130,"bd","4 2")+L(94,242,112,226,"bd","4 2")+L(276,242,258,226,"bd","4 2");
-b+=T(185,133,"Al-корпус без острых кромок","tW ts","middle")+T(185,227,"2 трубы CORREX на 2 дорнах","tI ts","middle");
-b+=RC(30,300,310,46,"fS","sL",7)+T(185,318,"Синхронное смыкание 4 плоскостей разъёма формирует","tD ts","middle")+T(185,334,"скруглённый профиль без поднутрений и подкожных раковин","tD ts","middle");
-// === ПРАВАЯ ПАНЕЛЬ: ОТСЕЧНОЙ ПОЯСОК СТАЛЬНОГО ВЫПУСКА (НОРМА vs ИЗНОС) ===
-// Верхний бокс — НОРМА
-b+=RC(380,66,310,134,"fS",'stroke="var(--ok)" stroke-width="1.2"',8);
-b+=T(535,83,"Норма: плотный отсечной поясок и точный дорн","tG ts","middle");
-// Стенка формы + полость Al слева + стальная труба вправо + дорн внутри
-b+=RC(394,96,92,70,"fW",'opacity=".38" stroke="var(--warn)" stroke-width="1.2"',4)+T(440,109,"полость Al","tW ts","middle");
-b+=RC(486,92,46,24,"fS2","sL",2)+RC(486,146,46,24,"fS2","sL",2);
-b+=RC(414,116,162,30,"fB",'opacity=".62" stroke="var(--blue)" stroke-width="1.3"',2);
-b+=RC(414,123,174,16,"fA",'opacity=".88" stroke="var(--acc)" stroke-width="1"',2)+T(496,134,"оправка-дорн","tInv ts","middle");
-// Сварочный торец справа
-b+=L(576,112,576,150,"gd")+T(634,124,"чистый торец","tG ts","middle")+T(634,138,"→ ровный шов","tG ts","middle")+T(634,152,"стыковой сварки","tD ts","middle");
-b+=T(509,186,"отсечной поясок держит 70–100 МПа","tD ts","middle");
-// Нижний бокс — ДЕФЕКТ (наплыв Al на сталь + овализация)
-b+=RC(380,212,310,134,"fS",'stroke="var(--bad)" stroke-width="1.2"',8);
-b+=T(535,229,"Износ пояска / люфт дорна → брак сварки","tB ts","middle");
-b+=RC(394,242,92,70,"fW",'opacity=".38" stroke="var(--warn)" stroke-width="1.2"',4);
-b+=RC(486,236,46,22,"fS2","sL",2)+RC(486,296,46,22,"fS2","sL",2);
-b+=`<path d="M414,262 H532 L576,265 V289 L532,292 H414 Z" class="fB" opacity=".58" stroke="var(--blue)" stroke-width="1.3"/>`;
-b+=RC(414,271,164,12,"fA",'opacity=".72"',2);
-// Затекание плёнки расплава Al по зазору изношенного пояска на стальной выпуск!
-b+=RC(486,258,76,5,"fD",'opacity=".88"',2)+RC(486,291,72,5,"fD",'opacity=".88"',2);
-b+=T(634,270,"плёнка Al + овал","tB ts","middle")+T(634,284,"→ шлак и непровар","tB ts","middle")+T(634,298,"на линии сварки!","tD ts","middle");
-b+=T(535,334,"зазор > 0,05–0,08 мм: расплав затекает на сталь","tB ts","middle");
-b+=T(360,382,"геометрия и чистота выступающих стальных патрубков закладываются точностью пресс-формы и дорнов на ячейке МЛД","tD ts","middle");
-return S(720,394,b);},
-36:()=>{let b=`<defs>`+
-`<pattern id="f36f-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".36"/></pattern>`+
-`</defs>`;
-b+=T(360,19,"Физика глубокого межрёберного паза (75–100 мм): смазка в форме и двухступенчатая окраска","tI tb","middle");
-const cols=[
-[20,"1 · В форме: водный спрей","эффект тени и паровая пробка","warn","tW"],
-[252,"2 · Только порошок (сухой)","эффект клетки Фарадея","bad","tB"],
-[484,"3 · Анафорез + порошок Gema","100 % защита глубокого паза","ok","tG"]
-];
-cols.forEach(([x,t,sub,sc,tc],ci)=>{
-const cx=x+108;
-b+=RC(x,36,216,308,"fS2",`stroke="var(--${sc})" stroke-width="1.2"`,9);
-b+=T(cx,55,t,tc+" ts","middle")+T(cx,69,sub,"tD ts","middle");
-if(ci===0){
-// Глубокий стальной выступ формы между двумя полостями перьев
-b+=RC(x+26,136,42,146,"fS","sL",3)+RC(x+26,136,42,146,"fN",'fill="url(#f36f-ht)"',3);
-b+=RC(x+148,136,42,146,"fS","sL",3)+RC(x+148,136,42,146,"fN",'fill="url(#f36f-ht)"',3);
-b+=RC(x+68,256,80,26,"fS","sL",2)+RC(x+68,256,80,26,"fN",'fill="url(#f36f-ht)"',2);
-// Форсунка сверху и факел, оседающий на вершинах
-b+=RC(cx-12,84,24,14,"fS","sL",3)+L(cx,98,x+52,142,"cy","3 3")+L(cx,98,x+164,142,"cy","3 3")+L(cx,98,cx,178,"cy","3 3");
-b+=RC(x+64,136,6,52,"fC",'opacity=".75"',2)+RC(x+146,136,6,52,"fC",'opacity=".75"',2);
-// Паровая пробка посередине и сухой горячий корень паза (>320 °C)
-b+=RC(x+74,186,68,26,"fW",'opacity=".26" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 2"',6)+T(cx,202,"пар запирает паз","tW ts","middle");
-b+=RC(x+70,238,76,18,"fD",'opacity=".32" stroke="var(--bad)" stroke-width="1.1"',3)+T(cx,250,"корень > 320 °C · сухо!","tB ts","middle");
-b+=T(cx,304,"вершины переохлаждены, в корне —","tD ts","middle")+T(cx,319,"Лейденфрост и приваривание → MQL","tW ts","middle");
-}
-if(ci===1){
-// Два тонких литых ребра секции АК12М2 с глубоким межрёберным карманом
-b+=`<path d="M${x+42},280 V142 Q${x+49},136 ${x+56},142 V258 H${x+160} V142 Q${x+167},136 ${x+174},142 V280 Z" class="fS sL"/>`;
-// Коронирующий электрод сверху + силовые линии поля замыкаются на внешних кромках!
-b+=RC(cx-10,84,20,14,"fS","sL",3)+CC(cx,101,3,"fD");
-b+=PP(`M${cx},104 Q${x+76},118 ${x+52},138 M${cx},104 Q${x+140},118 ${x+164},138`,"bd",1.6,"4 3");
-b+=CC(x+50,140,6,"fD",'opacity=".45"')+CC(x+166,140,6,"fD",'opacity=".45"');
-b+=T(cx,164,"E-поле уходит","tB ts","middle")+T(cx,177,"на кромки рёбер","tB ts","middle");
-b+=RC(x+64,212,88,38,"fD",'opacity=".14" stroke="var(--bad)" stroke-width="1" stroke-dasharray="3 2"',5);
-b+=T(cx,229,"клетка Фарадея:","tB ts","middle")+T(cx,242,"голый Al в глубине!","tB ts","middle");
-b+=T(cx,304,"сухой электростатический порошок","tD ts","middle")+T(cx,319,"не прокрашивает узкий глубокий паз","tB ts","middle");
-}
-if(ci===2){
-// Те же два ребра, но со сплошным зелёным контуром анафорезного грунта + белая/голубая эмаль снаружи
-b+=`<path d="M${x+42},280 V142 Q${x+49},136 ${x+56},142 V258 H${x+160} V142 Q${x+167},136 ${x+174},142 V280 Z" class="fS" stroke="var(--ok)" stroke-width="3.2"/>`;
-b+=PP(`M${x+39},280 V140 Q${x+49},131 ${x+59},140 V192 M${x+157},192 V140 Q${x+167},131 ${x+177},140 V280`,"cy",2.2);
-b+=RC(x+66,154,84,24,"fG",'opacity=".22" stroke="var(--ok)" stroke-width="1"',5)+T(cx,169,"1 · анафорез 100 %","tG ts","middle");
-b+=RC(x+66,188,84,24,"fC",'opacity=".20" stroke="var(--cyan)" stroke-width="1"',5)+T(cx,203,"2 · порошок Gema","tC ts","middle");
-b+=T(cx,238,"печь 180–200 °C","tW ts","middle")+T(cx,251,"(секция строго сухая!)","tD ts","middle");
-b+=T(cx,304,"погружной анафорез укрывает весь","tD ts","middle")+T(cx,319,"карман, порошок даёт стойкий фасад","tG ts","middle");
-}
-});
-b+=T(360,368,"развитое оребрение даёт секции 186–202 Вт мощности, но требует направленной смазки в форме и анафореза перед порошком","tD ts","middle");
-return S(720,380,b);}
+34:()=>ILL.cutFrame(34),
+35:()=>ILL.cutFrame(35),
+36:()=>ILL.cutFrame(36),
 };
 /* ---------- content data ---------- */
 const CHAIN_STD=["Чертёж и требования заказчика","Утверждённый план контроля","Локальная техдокументация","Руководство машины и формы","Расчёт и моделирование","Фактические кривые","Результаты контроля отливок"];
@@ -3556,7 +3217,7 @@ const PARTS=[
           ),
           FIG(
             2,
-            "Принципиальная схема холоднокамерной машины ЛПД: дозатор (5) подаёт расплав в камеру прессования (4), гидроцилиндр (1) с аккумулятором N₂ (2) и поршнем (3) перемещает металл через пресс-остаток (6) и литниковую систему (7–8) в полость (9); переливы и вентканалы (10) расположены в точках последнего заполнения, полуформы (11–12) удерживаются коленно-рычажным узлом запирания и колоннами (13)."
+            "Холоднокамерная машина. Сталь дана в разрезе. А — увеличенный участок формы. Положение привода, сечения каналов и уровень металла условны."
           ),
           SUB("Чем ЛПД отличается от других способов"),
           TB(
@@ -4456,7 +4117,7 @@ const PARTS=[
         blocks: [
           FIG(
             12,
-            "Проецируемая площадь Aпр: вверху — разрез полуформ со штриховкой, давлением металла и силами раскрытия/запирания; внизу — проекция корпусной отливки, литника, переливов и пресс-остатка на плоскость разъёма. В расчёт запирания идёт площадь силуэта Aпр (а не габаритный прямоугольник) и пиковое давление подпрессовки pм."
+            "Условный пример расчёта запирания. Штриховка выделяет выбранную область, крест — исключение. Для оценки силы используют суммарную площадь проекции и расчётное давление в полости."
           ),
           FRM(
             [
@@ -4800,7 +4461,7 @@ const PARTS=[
         blocks: [
           FIG(
             16,
-            "Смазка формы под факелом распыления: при недостатке плёнки возникают задиры и приваривание; при избытке — лужи, пар и загрязнение вакуума; нужна тонкая равномерная плёнка. Внизу — параметры распыления и альтернативы водному спрею (MQL и электростатическое нанесение)."
+            "Один участок пресс-формы в трёх состояниях. Слева показан факел, справа — увеличенный разрез после распыления. Толщина слоя увеличена."
           ),
           CHIPS(
             [
@@ -4886,7 +4547,7 @@ const PARTS=[
         blocks: [
           FIG(
             18,
-            "Морфология и расположение пор: газовые поры округлые и гладкие (воздух, водород, пар смазки), в последних зонах заполнения и под поверхностью; усадочная пористость — междендритная сеть между дендритами в массивных узлах и у оснований рёбер; смешанные поры сочетают обе морфологии. Размеры на схеме условны: реальная классификация учитывает масштаб, положение в детали и метод подготовки образца (разрез, рентген, КТ)."
+            "Условные сечения без масштаба. Это схемы признаков, не металлографические снимки. Для привязки к образцу нужны источник, место шлифа, метод наблюдения и масштабная линейка."
           ),
           TB(
             ["Признак", "Газовая пористость", "Усадочная пористость"],
@@ -6589,7 +6250,7 @@ const PARTS=[
           SUB("Особенности оснастки: многогнёздность, длинные стержни и донная заглушка"),
           FIG(
             34,
-            "Оснастка секции радиатора: слева боковой щелевой подвод по высоте секции, длинный выдвижной стержень вертикального водяного канала со стрелкой извлечения, переливы на торцах рёбер и отверстие под донную заглушку; справа биметаллический сердечник в форме с внутренними оправками-дорнами, воспринимающими давление подпрессовки снаружи."
+            "Условная продольная схема. Полуформы разнесены в стороны. На втором виде извлекаемые стержни показаны укороченными. Литниковая система ещё не обрезана."
           ),
           TB(
             ["Узел оснастки", "Проблема", "Приём"],
@@ -6623,7 +6284,7 @@ const PARTS=[
           ),
           FIG(
             35,
-            "Специальные узлы пресс-форм РИФАР: слева поперечный разрез многоплоскостной формы с боковыми ползунами П1/П2 и двумя внутренними дорнами для скруглённой двухтрубной секции SUPReMO; справа отсечной поясок стального выпуска коллектора под контактно-стыковую сварку — норма против затекания плёнки алюминия и овализации трубы при износе пояска или дорна."
+            "Условный пример двухтрубной вставки, без привязки к серийной модели. Оси и ходы ползунов и дорнов требуют сверки с конструкторской документацией. Зазор увеличен."
           ),
           SUB("Биметаллическая технология: закладной сердечник"),
           TB(
@@ -6776,7 +6437,7 @@ const PARTS=[
           ),
           FIG(
             36,
-            "Физика глубокого межрёберного паза (75–100 мм): (1) в пресс-форме паровая пробка мешает водному спрею достать до перегретого корня паза (нужны направленные сопла, продувка и MQL); (2) при сухой электростатической окраске без грунта силовые линии замыкаются на внешних кромках рёбер (эффект клетки Фарадея); (3) погружной анафорез укрывает 100 % поверхности кармана перед нанесением порошковой эмали и полимеризацией при 180–200 °C."
+            "Геометрия для сравнения с PC17 условна. 1 — вход, 2 — середина, 3 — корень. KTL — пример катодного грунтования. В описанном в M27 процессе используется анодное грунтование. Полноту покрытия проверяют отдельно."
           ),
           CAL(
             "warn",
@@ -7388,7 +7049,7 @@ const GLOSSARY=[
 ["Опрессовка","Испытание отливки избыточным давлением воды или воздуха на герметичность; для радиаторных секций выполняется для каждой секции."],
 ["Вакуумная пропитка","Герметизация сквозной пористости отливки жидким герметиком под вакуумом и давлением с последующей полимеризацией; ремонтный приём против течей по пористости, прочность не восстанавливает."],
 ["Донная заглушка (крышка)","Элемент закрытия технологического отверстия нижнего коллектора алюминиевой секции (след вертикального стержня): резьбовая пробка с прокладкой или приваренная трением/термоэлектрически крышка; отдельный узел риска течи."],
-["Анафорез","Электрофоретическое осаждение грунтовочного слоя из водной дисперсии на секцию после пассивации — первый слой двухступенчатой окраски радиаторов, равномерно покрывает глубокие межрёберные поверхности."],
+["Анафорез","Электрофоретическое осаждение грунтовочного слоя из водной дисперсии на секцию после пассивации — первый слой двухступенчатой окраски радиаторов, покрытие в глубине межрёберного паза проверяют по сечению."],
 ["Полный биметалл и полубиметалл","Полный биметалл: стальной коллектор и вертикальный канал, теплоноситель не контактирует с алюминием. Полубиметалл: стальная только вертикальная трубка, коллекторы алюминиевые."],
 ["Допуск по линии разъёма","Дополнительный допуск к линейному для размеров, пересекающих плоскость разъёма формы; учитывает упругое раскрытие формы (die blow) под давлением металла."],
 ["Подвижный знак (ползун, MDC)","Подвижный формообразующий элемент (ползун, выдвижной стержень), оформляющий поднутрения и боковые отверстия; добавляет собственный допуск к линейному."],
