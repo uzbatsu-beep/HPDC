@@ -250,6 +250,51 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
   check(warm.entry === 6 && warm.stable === 15 && cold.entry === 17 && cold.stable === -1, "HP15 · независимые события прогрева");
   check(ill.warmSeries(25, 300, 4).stable < 0 && ill.warmSeries(25, 150, 4).entry < 0, "HP15 · цель вне окна");
   check(!/первый годный цикл/i.test(main) && main.includes("Допуск серии не подтверждён"), "HP15 · модель не выдаёт допуск");
+
+  // ILL-05.1 · независимые контрольные точки и границы режимов.
+  const shot = ill.injection;
+  const travel = [0, 144, 150, 174, 255, 268.5, 268.5];
+  check(shot.length === travel.length && shot.every((s, i) => s.x === travel[i]),
+    "HP08 · ход по интегралу скорости с разгоном и торможением");
+  check(shot[2].ms === 500 && shot[2].v === .3 && shot[3].v === 4.5 &&
+    shot[5].ms - shot[2].ms === 34 && shot[5].v === 0, "HP08 · разгон и заполнение за 34 мс");
+  check(shot.every((s,i) => ill.sceneFrame(8,i).includes('data-switch="true"') === (i === 2)),
+    "HP08 · выделение питателя только при переключении");
+  check(shot[5].p === 20 && shot[6].p === 80 && shot[6].ms - shot[5].ms === 80 &&
+    ill.feedState(0).early === shot[5].p && ill.feedState(80).early === shot[6].p,
+    "HP08 → HP11 · единое начало отсчёта и давление у поршня");
+  const gate = ill.feedState(165);
+  check(ill.feedState(164.99).open && !gate.open && gate.core &&
+    gate.early === 80 && gate.late === 20, "HP11 · потеря связи при 165 мс");
+  check(ill.feedState(200).late === 48 && ill.feedState(240).late === 80 &&
+    !ill.feedState(240).open, "HP11 · поздний подъём не открывает питатель");
+  check(gate.pin === 0 && Math.abs(ill.feedState(200).pin - 35/75) < 1e-10 &&
+    ill.feedState(240).pin === 1 && ill.feedState(299).core && !ill.feedState(300).core,
+    "HP19 · штифт проходит ход до затвердевания ядра");
+  check([0,80,160,165,200,240,300].every((ms,i) => {
+    const view = ill.sceneFrame(19,i);
+    const flag = 'data-gate="'+(ms<165?'open':'closed')+'"';
+    return ill.sceneRow(11,i)[0] === String(ms) && ill.sceneRow(19,i)[0] === String(ms) &&
+      ill.sceneFrame(11,i).includes(flag) && view.split(flag).length === 3 &&
+      view.split('data-pin="local"').length === 2;
+  }), "HP11 ↔ HP19 · оба разреза и график следуют одним событиям");
+  check([0,1,2].every(i => {
+    const wet = ill.sceneFrame(17,i);
+    return wet.includes("data-vapour") === (i===2) && !wet.includes("°C") &&
+      wet.includes("Прямого контакта нет") === (i===2);
+  }), "HP17 · паровая прослойка только в третьем опыте, без численной уставки");
+  for (const [n,count] of [[8,7],[11,7],[17,3],[19,7]]) {
+    const frames = Array.from({length:count}, (_,i) => ill.sceneFrame(n,i));
+    const print = ill.printScene(n);
+    const joined = frames.join("")+print;
+    const allIds = ids(joined);
+    check(frames.every(s => s.split('role="img"').length===3) && !/NaN|undefined|Infinity/.test(joined) &&
+      allIds.length>0 && new Set(allIds).size===allIds.length &&
+      [...joined.matchAll(/url\(#([^)]+)\)/g)].every(m => allIds.includes(m[1])),
+      "HP"+n+" · все кадры, уникальные ID и доступные разрезы");
+    check(print.includes('<table>') && print.split('<tr>').length===count+2 &&
+      print.includes('iSheet') && !print.includes('<button'), "HP"+n+" · печать фаз и исходных данных");
+  }
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);

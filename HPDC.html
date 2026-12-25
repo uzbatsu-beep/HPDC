@@ -487,6 +487,53 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iNew .iPrint th,.iNew .iPrint td,.iNew .iPrint caption{padding:4px}
  body .figwrap.iNew,body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--ink:#1a1d24;--body:#39404d;--dim:#53616c;--line:#cad4d5;--grid:#edf1f0;--edge:#4d6270;--accent:#07685e;--wash:#e0f1eb;--info:#0b60af;--cyan:#006789;--warn:#905000;--bad:#b92938;--ok:#0e7044;--violet:#6e3bc2;--al:#d6e4ea;--backMetal:#ecf3f5;--highMetal:#f3f8fa;--lowMetal:#b5cbd6;--hole:#233645;--liquid:#ffe5bd;--glow:#ffd085;--air:#f2f9fd;--accentFG:white;--guide:#536575;--shadow:0 3px 14px #18323e05;color-scheme:light}
 }
+/* ILL-05.1 · Пара «разрез / график» переносится по ширине самого урока. */
+.iFrame.iNew.iProcess .iArt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-width:0;gap:6px;align-items:center}
+.iProcess .iPane{border:1px solid var(--line);border-radius:8px;min-width:0;background:var(--s1)}
+.iProcess .iPane svg.ill{margin:auto}
+.iProcess .iLive{gap:7px}
+.iProcess .playerTop{padding:1px 4px;color:var(--dim)}
+.iProcess [data-current]{color:var(--accent);font-size:1rem}
+.iProcess .iMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:4px}
+.iProcess .iMetrics span{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;color:var(--body);font-size:.91rem;padding:6px 10px;background:var(--s2);border-radius:5px}
+.iProcess .iMetrics b{margin-left:4px;color:var(--ink);font-size:1.04rem}
+.iProcess .iLegend{padding:0 3px;margin:0}
+.iProcess .iDeck{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.875rem;color:var(--dim)}
+.iProcess .actions{margin:0;flex:1 1 415px}
+.iProcess .actions button svg{margin-right:4px}
+.iProcess .actions button{display:inline-flex;align-items:center;justify-content:center;flex:1 0 auto}
+.iProcess .iDeck>span{padding:4px 6px}
+.iProcess .iEvents{display:flex;flex-wrap:wrap;margin:0 -2px}
+.iProcess .iEvents button{flex:1 1 22%;max-width:100%;margin:2px;white-space:normal;padding:6px 8px;font-size:.875rem;font-weight:600}
+.iProcess .iEvents b{margin-right:4px;font-weight:700;color:var(--accent);padding-right:3px}
+.iProcess .iSummary{font-size:.94rem;line-height:1.48;padding:9px 13px}
+.iProcess details p{padding:4px 0 10px}
+.iProcess .tableFrame{overflow:auto}
+.iProcess .tableFrame table{min-width:0}
+.iProcess th,.iProcess td{font-size:.9rem;text-transform:none;letter-spacing:normal}
+@media (max-width:610px){
+ .iFrame.iNew.iProcess .iArt{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:540px){
+ .iProcess .iMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .iProcess .iMetrics b{margin-left:0}
+ .iProcess .iMetrics span{padding:4px 6px;flex-direction:column}
+ .iProcess .iDeck .actions button{flex:1 1 40%}
+ .iProcess .iEvents button{white-space:normal;overflow-wrap:anywhere;flex:1 1 42%;min-width:0}
+}
+@media (max-width:415px){
+ .iProcess .iEvents button{flex-basis:22%}
+ .iProcess .iEvents button span{display:none}
+ .iProcess .iEvents b{margin-right:0;padding:0}
+}
+@media print{
+ .iProcess .iSheets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
+ .iProcess .iSheet{break-inside:avoid}
+ .iProcess .iPrint .iLimit{color:#222}
+ .iProcess .iSheet svg.ill{max-height:45mm;margin:auto}
+ .iProcess .iPrint .tableFrame{margin-top:7px}
+ .iProcess .iPrint table{min-width:0;font-variant-numeric:tabular-nums}
+}
 </style>
 </head>
 <body data-part="1">
@@ -548,73 +595,6 @@ const ARL=(x,y,c="fA")=>`<path d="M${x},${y} l9,-4.5 v9 z" class="${c}"/>`;
 const ARD=(x,y,c="fA")=>`<path d="M${x},${y} l-4.5,-9 h9 z" class="${c}"/>`;
 const ARU=(x,y,c="fA")=>`<path d="M${x},${y} l-4.5,9 h9 z" class="${c}"/>`;
 /* ---------- figures ---------- */
-function figProfile(rich){
-let b=`<defs>`+
-`<linearGradient id="f6-sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--acc)" stop-opacity=".22"/><stop offset="100%" stop-color="var(--acc)" stop-opacity="0"/></linearGradient>`+
-`<linearGradient id="f6-pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--cyan)" stop-opacity=".18"/><stop offset="100%" stop-color="var(--cyan)" stop-opacity="0"/></linearGradient>`+
-`<linearGradient id="f6-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".52"/><stop offset="45%" stop-color="#ffa828" stop-opacity=".42"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".40"/></linearGradient>`+
-`</defs>`;
-b+=T(360,18,"Профиль впрыска: кривые скорости и давления и физика трёх фаз","tI tb","middle");
-// === ВЕРХНЯЯ ЧАСТЬ: ДВУХОСЕВОЙ ГРАФИК (y=54..210) ===
-// Подложки 3 фаз: 1-я (64..250), 2-я (250..468), 3-я подпрессовка (468..656)
-b+=RC(64,54,186,156,"fA",'opacity=".05"',0)+RC(250,54,218,156,"fC",'opacity=".05"',0)+RC(468,54,188,156,"fG",'opacity=".06"',0);
-// Оси и сетка
-[64,100.5,137,173.5].forEach(y=>{b+=L(64,y,656,y,"ln","3 6");});
-[0,2,4,6,8].forEach(v=>{const y=210-v/8*146;b+=L(59,y,64,y,"ln")+T(55,y+3.5,String(v),"tA ts","end");});
-[0,35,70,105,140].forEach(p=>{const y=210-p/140*146;b+=L(656,y,661,y,"ln")+T(665,y+3.5,String(p),"tC ts");});
-b+=L(64,210,656,210,"ln")+L(64,54,64,210,"ln")+L(656,54,656,210,"ln");
-b+=T(64,42,"скорость поршня vп, м/с","tA ts")+T(656,42,"давление pм, МПа","tC ts","end");
-// Легенда кривых по центру над графиком
-b+=L(262,38,284,38,"ac")+T(290,41,"скорость vп","tA ts")+L(374,38,396,38,"cy",rich?"":"5 4")+T(402,41,"давление pм","tC ts");
-// События (вертикальные линии)
-b+=L(146,54,146,210,"ln","3 5")+T(146,66,"окно закрыто","tD ts","middle");
-b+=L(250,54,250,210,"wn","5 4")+T(250,66,"переключение","tW ts","middle");
-b+=L(468,54,468,210,"ln","5 4")+T(468,66,"полость заполнена","tD ts","middle");
-if(rich){b+=L(542,54,542,210,"gd","3 5")+T(598,66,"давление достигнуто","tG ts","middle");}
-// Заливки под кривыми и сами кривые
-const spD="M64,204 L236,200 C250,198 258,128 282,126 L446,126 C460,126 468,204 490,204 L656,204";
-const prD="M64,206 L250,204 C330,200 410,188 460,182 C476,180 486,136 520,126 L656,123";
-b+=`<path d="${spD} V210 H64 Z" fill="url(#f6-sp)"/>`+`<path d="${prD} V210 H64 Z" fill="url(#f6-pr)"/>`;
-b+=PP(spD,"ac",2.8)+PP(prD,"cy",2.5,rich?"":"6 4");
-// Ключевые точки кривых
-b+=CC(250,196,4,"fW")+CC(364,126,3.8,"fA")+CC(468,180,4,"fC")+CC(556,125,4,"fG");
-// Подписи участков
-b+=T(156,192,"1-я фаза ≈ 0,3 м/с","tA ts","middle")+T(364,116,"2-я фаза ≈ 4,5 м/с","tA ts","middle")+T(566,115,"подпрессовка ≈ 80 МПа","tC ts","middle");
-b+=T(656,224,"время → (схематично)","tD ts","end");
-// === НИЖНЯЯ ЧАСТЬ: 3 СИНХРОННЫЕ СХЕМЫ ФИЗИКИ В КАЖДОЙ ФАЗЕ (выровнены с колонками графика) ===
-// Стрелки-связки вниз от колонок графика
-b+=L(157,214,157,232,"ac")+ARD(157,238,"fA");
-b+=L(359,214,359,232,"cy")+ARD(359,238,"fC");
-b+=L(562,214,562,232,"gd")+ARD(562,238,"fG");
-// Панель 1: 1-я фаза (x=22, w=216)
-b+=RC(22,240,216,138,"fS2",'stroke="var(--acc)" stroke-width="1.2"',9);
-b+=T(130,259,"1 · Первая фаза (0,1–0,6 м/с)","tA ts","middle");
-// Мини-разрез: втулка, медленный поршень, устойчивая волна вытесняет воздух
-b+=RC(34,270,192,42,"fS","sL",4)+RC(38,280,184,22,"fS2","",0);
-b+=RC(42,282,16,18,"fB",'opacity=".7" stroke="var(--blue)" stroke-width="1"',1);
-b+=`<path d="M58,288 C94,285 138,290 198,287 V302 H58 Z" class="fW" opacity=".82"/>`+`<path d="M58,288 C94,285 138,290 198,287 V302 H58 Z" fill="url(#f6-melt)"/>`;
-b+=L(146,283,204,283,"cy","3 2")+ARR(210,283,"fC")+L(68,295,104,295,"ac")+ARR(110,295);
-b+=T(130,330,"• плавный разгон до v₁ ≤ vкр","tD ts","middle")+T(130,346,"• сплошная волна без захлёста","tD ts","middle")+T(130,362,"• воздух уходит перед металлом","tD ts","middle");
-// Панель 2: 2-я фаза (x=252, w=216)
-b+=RC(252,240,216,138,"fS2",'stroke="var(--cyan)" stroke-width="1.2"',9);
-b+=T(360,259,"2 · Вторая фаза (2–8 м/с)","tC ts","middle");
-// Мини-разрез: питатель и высокоскоростная струя заполняет полость формы
-b+=RC(264,270,192,42,"fS","sL",4);
-b+=RC(268,286,44,10,"fW",'opacity=".88"',0)+RC(312,276,138,30,"fS2","sL",3);
-b+=`<path d="M312,277 H404 Q418,291 404,305 H312 Z" class="fW" opacity=".80"/>`+`<path d="M312,277 H404 Q418,291 404,305 H312 Z" fill="url(#f6-melt)"/>`;
-b+=L(286,291,368,291,"ac")+ARR(376,291)+L(418,291,442,291,"cy","2 2")+ARR(448,291,"fC");
-b+=T(360,330,"• переключение у питателя","tD ts","middle")+T(360,346,"• струя vг = 25–60 м/с","tD ts","middle")+T(360,362,"• заполнение за 20–100 мс","tD ts","middle");
-// Панель 3: 3-я фаза подпрессовки (x=482, w=216)
-b+=RC(482,240,216,138,"fS2",'stroke="var(--ok)" stroke-width="1.2"',9);
-b+=T(590,259,"3 · Подпрессовка (40–120 МПа)","tG ts","middle");
-// Мини-разрез: полная полость под высоким давлением, сжатие пор
-b+=RC(494,270,192,42,"fS","sL",4);
-b+=RC(498,286,40,10,"fW",'opacity=".92"',0)+RC(538,276,142,30,"fW",'opacity=".72" stroke="var(--ok)" stroke-width="1.2"',3);
-b+=L(502,291,556,291,"gd")+ARR(564,291,"fG")+L(608,278,608,286,"gd")+L(608,304,608,296,"gd")+L(650,278,650,286,"gd")+L(650,304,650,296,"gd");
-b+=CC(608,291,3,"fG")+CC(650,291,3,"fG");
-b+=T(590,330,"• поршень остановлен, pм ↑↑","tD ts","middle")+T(590,346,"• сжатие газовых пор и усадки","tD ts","middle")+T(590,362,"• работает, пока питатель жидкий","tD ts","middle");
-return S(720,388,b);
-}
 /* ILL-04 · HP07 · автономная схема и управление масштабом */
 const ILL=(()=>{
 const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:d,useGrouping:false});
@@ -657,8 +637,8 @@ function makeDefs(prefix){
  for(const [n,f,t] of [['tube','highMetal','lowMetal'],['bath','glow','liquid'],['part','al','backMetal']])s+='<linearGradient id="'+prefix+n+'" x2="0%" y2="100%"><stop stop-color="'+col(f)+'"/><stop offset="1" stop-color="'+col(t)+'"/></linearGradient>';
  return '<defs>'+s+'</defs>'
 }
-function svg(w,h,title,fn,showGrid=false){
- const id='HP07-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
+function svg(w,h,title,fn,showGrid=false,prefix='HP07'){
+ const id=prefix+'-'+(++uid)+'-',paint=n=>'url(#'+id+n+')';
  return '<svg class="ill" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(title)+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"><title>'+esc(title)+'</title>'+makeDefs(id)+(showGrid?rect(0,0,w,h,paint('grid')):'')+fn(paint,id)+'</svg>';
 }
 function key(text,figure){return '<span class="key"><svg width="26" height="20" viewBox="0 0 26 20" aria-hidden="true">'+figure+'</svg>'+text+'</span>'}
@@ -852,6 +832,7 @@ function updatePlayer(){
 function stop(){playing=false;if(anim)cancelAnimationFrame(anim);anim=0;stamp=0}
 function setTime(t){stop();st[page].t=clamp(t,0,phaseNames(page).length-1);redraw()}
 function togglePlay(){
+ stopScene();
  const k=page,max=phaseNames(k).length-1;
  if(playing){stop();updatePlayer();return}
  if(st[k].t>=max)st[k].t=0;
@@ -884,9 +865,352 @@ const basis="M6 · сравнение режимов в камере пресс�
 const note="На каком шаге воздух теряет связь с выходом из втулки?";
 const stage=()=>hpDraw(st.HP07);
 
+/* ILL-05.1 · Отсчёт времени для рис. 11 и 19 начинается с конца заполнения на рис. 8.
+   Все времена и давления ниже относятся к одному учебному примеру. */
+const gateAt=165,solidAt=300,fillEnd=534;
+const pressureTimes=[0,80,160,gateAt,200,240,solidAt];
+function feedState(ms){
+ return {ms,open:ms<gateAt,core:ms<solidAt,
+  early:20+60*clamp(ms/80,0,1),late:20+60*clamp((ms-gateAt)/(240-gateAt),0,1),
+  pin:clamp((ms-gateAt)/(240-gateAt),0,1)};
+}
+// Прямоугольное сечение втулки. На каждом интервале задана линейная скорость.
+// Площадь трапеции в (м/с) × мс даёт перемещение в миллиметрах.
+const sleeve=300,switchX=sleeve/2,switchAt=switchX/.3;
+const injection=[];
+for(const [ms,v,p] of [[0,.3,4],[480,.3,4],[switchAt,.3,4],[510,4.5,8],[528,4.5,14],[fillEnd,0],[fillEnd+80,0]]){
+ const prev=injection[injection.length-1];
+ const x=prev?num(prev.x+(ms-prev.ms)*(v+prev.v)/2):0;
+ injection.push({ms,v,p:ms>=fillEnd?feedState(ms-fillEnd).early:p,x});
+}
+const fullX=injection[injection.length-1].x;
+const feedClock={index:0};
+const scenes={
+ 8:{title:'Фазы впрыска',clock:{index:0},question:'Когда поршень начинает разгон и когда растёт давление?',
+    source:'Модуль 7. Втулка длиной 300 мм заполнена наполовину. Начало показанного хода принято за 0 мм. На каждом участке скорость меняется линейно. Ход равен произведению средней скорости на интервал времени из таблицы. После переключения поршень проходит ещё 118,5 мм. Профиль учебный. Сжимаемость и утечки не учитываются.',
+    caption:'Круг отмечает скорость поршня, ромб — давление на металл у поршня. Отметки 1–7 на графике обозначают события. Расстояния между ними условны. Длительности берите из таблицы.',
+    names:['Первая фаза','До перехода','Переключение','Разгон окончен','Торможение','Форма заполнена','Подпрессовка'],
+    hints:[
+     'Над расплавом остаётся путь для воздуха. Поршень продвигается с постоянной скоростью.',
+     'До точки переключения остаётся 6 мм. Уровень в камере растёт, быстрого хода пока нет.',
+     'На отметке 150 мм фронт подходит к питателю. Разгон только начинается. Скорость поршня ещё 0,3 м/с.',
+     'Скорость поршня вышла на плато. Металл через узкий питатель поступает в полость.',
+     'Основной объём уже заполнен. Поршень начинает торможение.',
+     'За 34 мс после переключения полость заполнилась. Поршень остановился. С этого события начинается отсчёт на рис. 11 и 19.',
+     'Через 80 мс после заполнения давление у поршня достигло 80 МПа. В этом примере питатель ещё жидкий.'
+    ]},
+ 11:{title:'Подпрессовка и питатель',clock:feedClock,question:'Достаточно ли знать конечное давление в камере?',
+    source:'Модуль 9. P — точка в камере у поршня. В обоих вариантах питатель перекрывается через 165 мс после заполнения. В варианте A давление растёт от 20 до 80 МПа за первые 80 мс. В варианте B такой же подъём происходит с 165 до 240 мс. Внутреннее давление в отливке по этим учебным кривым не вычисляют.',
+    caption:'Сравните подъём давления в точке P с потерей жидкой связи. Только ранний подъём приходится на открытый канал. У рис. 11 и 19 общий отсчёт времени и общий курсор.',
+    names:['Заполнение','Ранний подъём','До перекрытия','Перекрытие','Поздний подъём','Общее плато','Узел затвердел'],
+    hints:[
+     'Оба варианта начинаются с одного давления. Точка P находится со стороны камеры перед питателем.',
+     'Канал открыт в обоих случаях. Давление по профилю A уже выросло, по профилю B подъём ещё не начался.',
+     'Последний показанный кадр с жидкой связью. По профилю A подъём завершён, по профилю B давление пока исходное.',
+     'Питатель затвердел. Жидкая связь с камерой потеряна в обоих случаях. Давление по профилю B только начинает расти.',
+     'Давление по профилю B растёт со стороны камеры. Затвердевший питатель уже отделяет её от горячего узла.',
+     'Показания в точке P совпали. Только по профилю A давление успело вырасти при открытом канале.',
+     'Ядро затвердело. По конечному давлению в камере нельзя восстановить давление в узле или судить о годности детали.'
+    ]},
+ 17:{title:'Смачивание горячей поверхности',clock:{index:0},question:'Как отличить жидкую плёнку от капли на паровой прослойке?',
+    source:'Модуль 13, раздел об эффекте Лейденфроста. Сопоставлены три отдельных опыта при разной температуре стали. Положение максимума зависит от состава жидкости, распыления и поверхности.',
+    caption:'Полоса под сталью отмечает участок прямого контакта в сечении. Стрелки показывают направление потока тепла. Высота качественной кривой характеризует теплосъём. По ней нельзя определить площадь контакта или назначить температуру формы.',
+    names:['Жидкий остаток','Смачивание','Паровая прослойка'],
+    hints:[
+     'Капля касается стали, но жидкость испаряется медленно. Большое пятно контакта само по себе не означает максимальный теплосъём.',
+     'Жидкость растекается по стали. При интенсивном испарении отвод тепла в этом сравнении максимален.',
+     'Между жидкостью и сталью виден слой пара. Прямой контакт потерян. Отвод тепла сохраняется, но становится слабее.'
+    ]},
+ 19:{title:'Давление в горячем узле',clock:feedClock,question:'Как действует локальный штифт после перекрытия питателя?',
+    source:'Модуль 14. Оба разреза используют ранний подъём давления с рис. 11. Условный ход штифта показан между 165 и 240 мс. Конец затвердевания узла принят за 300 мс. Времена и перемещения иллюстративны.',
+    caption:'Горизонтальный поршень действует со стороны камеры. Вертикальный штифт действует прямо в горячем узле. Увеличенный ход показан относительно неподвижной отметки. У рис. 11 и 19 общая шкала времени.',
+    names:['Заполнение','Рост давления','До перекрытия','Перекрытие','Ход штифта','Конец хода','Узел затвердел'],
+    hints:[
+     'От камеры до узла есть непрерывный путь. Штифт отведён.',
+     'Рост давления в камере передаётся по жидкому каналу. Ранний ход штифта мог бы вытеснить расплав обратно.',
+     'Перед перекрытием питателя расплав в узле ещё связан с камерой. Локальный штифт неподвижен.',
+     'В обоих случаях связь с камерой прервана. Внутри узла ещё есть расплав. Штифт у исходной отметки.',
+     'Питание от камеры прекратилось. На втором разрезе штифт движется снизу в горячий узел и локально вытесняет расплав.',
+     'Штифт завершил ход. Питатель остался твёрдым. Локальное воздействие не восстанавливает связь с камерой.',
+     'Оба ядра затвердели. Штифт показан в конце хода. По этой схеме нельзя подтвердить отсутствие усадочных дефектов.'
+    ]}
+};
+const sceneUnits={
+ 8:['t, мс','Ход, мм','v, м/с','p, МПа'],
+ 11:['t, мс','A, МПа','B, МПа','Питатель'],
+ 17:['Контакт','Теплосъём'],
+ 19:['t, мс','Питатель','Ядро','Штифт']
+};
+function sceneRow(n,i){
+ if(n===8){
+  const a=injection[i];
+  return [fmt(a.ms),fmt(a.x),fmt(a.v),fmt(a.p)];
+ }
+ if(n===17)return [['Есть контакт','Ниже пика'],['Тонкая плёнка','Около пика'],['Зазор с паром','Спад']][i];
+ const f=feedState(pressureTimes[i]),gate=f.open?'Открыт':'Закрыт';
+ return n===11?[fmt(f.ms),fmt(f.early),fmt(f.late),gate]:
+  [fmt(f.ms),gate,f.core?'Жидкое':'Твёрдое',f.pin===0?'Отведён':f.pin<1?'В движении':'Выдвинут'];
+}
+function sceneTable(n){
+ const d=scenes[n];
+ const title=n===8?'От начала показанного хода':n===17?'Три состояния поверхности':'Время после заполнения полости';
+ return table(title,['Событие',...sceneUnits[n]],d.names.map((name,i)=>[(n===17?'ABC'[i]:i+1)+' · '+name,...sceneRow(n,i)]));
+}
+function sceneArt(n,title,draw){
+ return svg(324,216,title,draw,false,code(n));
+}
+function steel(x,y,w,h,paint){
+ return rect(x,y,w,h,'s3','edge',1.6)+rect(x,y,w,h,paint('steel'));
+}
+function marker(x,y,c,diamond){
+ return diamond?poly([[x,y-7],[x+7,y],[x,y+7],[x-7,y]],'s1',c,2.7):dot(x,y,6,'s1',c,3);
+}
+// В камере сохраняем площадь металла до заполнения сечения. Затем по ходу
+// поршня показываем долю заполнения условной полости. Питатель укрупнён.
+function shotSection(i){
+ const a=injection[i],piston=44+a.x*.56,gate=212,empty=a.x<switchX;
+ const top=empty?140-72*switchX/(sleeve-a.x):68;
+ const progress=clamp((a.x-switchX)/(fullX-switchX),0,1);
+ return sceneArt(8,'Ход поршня '+fmt(a.x)+' мм. '+scenes[8].hints[i],paint=>{
+  let s=txt(18,30,'Поршень','ink',21,1,'start')+txt(306,30,'Полость','ink',21,1,'end');
+  s+=rect(22,68,190,72,'air')+steel(14,50,198,18,paint)+steel(14,140,198,18,paint);
+  s+=steel(212,40,98,128,paint)+path('M212 93H242V57H294V151H242V115H212Z','edge',1.8,'air');
+  s+=rect(piston,top,gate-piston,140-top,paint('bath'),'warn',1.8);
+  if(!empty)s+=rect(gate-1,94,32,20,paint('bath'));
+  if(progress>0){
+   const b=242+52*progress;
+   s+=rect(242,57,b-242,94,paint('bath'),'warn',1.7);
+   if(progress<1)s+=line(b,57,b,151,'warn',3);
+  }
+  s+=rect(10,94,piston-32,20,paint('tube'),'edge')+rect(piston-24,68,24,72,paint('tube'),'ink',2,2);
+  s+=lead(piston-12,72,piston-12,38,64,'ink');
+  if(a.v>0)s+=arrow(piston+5,119,Math.min(206,piston+43),119,'ink',2.4,8);
+  if(empty&&top>87)s+=arrow(103,84,191,84,'info',2,9,true,'5 4');
+  if(a.ms===switchAt)s+=rect(205,86,44,36,'none','accent',3,5,'data-switch="true"');
+  if(a.ms>fillEnd)s+=arrow(202,104,280,104,'ink',3,11);
+  return s+lead(227,111,227,181,212,'ink')+txt(206,189,'Питатель',i===2?'accent':'ink',22,1,'end');
+ });
+}
+function shotGraph(i){
+ const a=injection[i],X=j=>53+j*41.5;
+ return sceneArt(8,'Событие '+(i+1)+'. Скорость '+fmt(a.v)+' м/с, давление '+fmt(a.p)+' МПа.',()=>{
+  let s='';
+  for(const [key,y,unit,max,c,symbol] of [['v',36,'v · м/с',5,'info',0],['p',128,'p · МПа',100,'warn',1]]){
+   const Y=v=>y+46-46*v/max;
+   s+=rect(X(i)-12,y-3,24,54,'wash','none',0,5)+line(X(i),y-3,X(i),y+53,'accent',2.2);
+   s+=txt(52,y-12,unit,c,22,1,'start')+txt(306,y-12,fmt(a[key]),c,22,1,'end');
+   for(const v of [0,max])s+=txt(43,Y(v)+6,v,'dim',20,0,'end')+line(53,Y(v),302,Y(v),'edge',1.3,v?'3 5':'');
+   s+=line(53,y,53,y+46,'edge')+path(injection.map((r,j)=>(j?'L':'M')+X(j)+' '+Y(r[key])).join(''),c,3);
+   s+=marker(X(i),Y(a[key]),c,symbol);
+  }
+  for(let j=0;j<injection.length;j++)s+=txt(X(j),207,j+1,i===j?'accent':'dim',21,i===j);
+  return s;
+ });
+}
+function feedSection(n,i,withPin=false){
+ const f=feedState(pressureTimes[i]),compare=n===19;
+ const status=f.open?'Жидкий канал':'Канал закрыт';
+ return sceneArt(n,status+'. '+(compare?(withPin?'Штифт '+sceneRow(19,i)[3].toLowerCase():'Без локального штифта'):'Точка P перед питателем')+'. '+(f.core?'В узле есть жидкое ядро.':'Узел затвердел.'),paint=>{
+  let s=txt(10,26,compare?(withPin?'Со штифтом':'Без штифта'):'P · у поршня','ink',21,1,'start');
+  s+=steel(15,42,294,120,paint);
+  // При перекрытии исчезает сквозная стрелка. Канал отсечён затвердевшим металлом.
+  const casting='M38 61H99V81H172V58H291V143H184V105H99V127H38Z';
+  s+=path(casting,'warn',2.2,paint('bath'));
+  s+=rect(5,84,29,18,paint('tube'),'edge')+rect(28,61,23,66,paint('tube'),'ink',2,1);
+  if(!f.open){
+   s+=rect(114,81,39,24,'s1','ink',1.8)+rect(114,81,39,24,paint('al'),'none',0,0,'data-gate="closed"');
+   s+=path('M125 85L142 101M142 85L125 101','bad',3.3)+arrow(60,94,108,94,'ink',2.6,9);
+  }
+  if(f.core){
+   const shell=f.open?5:13;
+   s+=rect(185,59,105,83,'al','edge',1.8)+rect(185,59,105,83,paint('al'));
+   s+=rect(185+shell,59+shell,105-shell*2,83-shell*2,paint('bath'),'warn',1.8,9);
+   if(f.open)s+=rect(180,82,18,22,paint('bath'));
+  }else{
+   s+=rect(153,81,32,24,'al','edge')+rect(153,81,32,24,paint('al'))+
+     rect(184,58,107,85,'al','edge')+rect(184,58,107,85,paint('al'));
+  }
+  if(f.open)s+='<g data-gate="open">'+arrow(64,94,254,94,'ink',3,11)+'</g>';
+  if(!compare)s+=lead(63,73,63,34,81,'ink')+dot(63,73,5,'s1','ink',2);
+  if(withPin){
+   const tip=143-33*f.pin;
+   s+=rect(214,143,46,23,'s1','edge',1.5)+rect(222,tip,30,192-tip,paint('tube'),'ink',2,0,'data-pin="local"');
+   s+=line(208,143,267,143,'ink',1.8,'6 4');
+   if(f.pin>0&&f.pin<1)s+=arrow(237,181,237,tip+3,'ink',3,10);
+   s+=line(216,193,258,193,'ink',3);
+  }
+  s+=txt(14,195,f.open?'Открыт':'Закрыт',f.open?'accent':'bad',21,1,'start')+
+    lead(132,104,132,174,90,'ink')+txt(265,26,'Узел','ink',20,1)+lead(269,77,269,34,273,'ink');
+  if(!withPin)s+=txt(310,195,f.core?'Ядро жидкое':'Узел твёрдый','ink',20,0,'end');
+  return s;
+ });
+}
+function feedGraph(i){
+ const state=feedState(pressureTimes[i]),X=t=>50+t*252/solidAt,Y=p=>164-p*1.14;
+ return sceneArt(11,'Давление в точке P через '+state.ms+' мс. Профиль A '+fmt(state.early)+' МПа. Профиль B '+fmt(state.late)+' МПа.',()=>{
+  let s=rect(50,44,X(gateAt)-50,120,'wash')+txt(10,25,'p · МПа','ink',21,1,'start');
+  for(const p of [0,40,80])s+=line(50,Y(p),302,Y(p),'edge',1.2,p?'3 5':'')+txt(42,Y(p)+6,p,'dim',20,0,'end');
+  for(const t of [0,gateAt,solidAt])s+=txt(X(t),190,t,t===gateAt?'bad':'dim',20,t===gateAt);
+  s+=txt(116,190,'t, мс','dim',20)+line(50,44,50,164)+line(X(gateAt),34,X(gateAt),166,'bad',2,'6 4')+
+     txt(X(gateAt),25,gateAt+' мс','bad',20,1);
+  if(![0,gateAt].includes(state.ms))s+=line(X(state.ms),44,X(state.ms),165,'ink',2.1);
+  for(const late of [false,true]){
+   const c=late?'warn':'info',v=late?state.late:state.early;
+   const curve=pressureTimes.map((t,j)=>(j?'L':'M')+X(t)+' '+Y(feedState(t)[late?'late':'early']));
+   s+=path(curve.join(''),c,3);
+   s+=marker(X(state.ms),Y(v),c,late);
+  }
+  if(state.early===state.late)s+=dot(X(state.ms),Y(state.early),10.5,'none','info',2.2);
+  return s+txt(146,62,'A','info',20,1)+txt(146,122,'B','warn',20,1);
+ });
+}
+// Три самостоятельных опыта, а не траектория одной капли.
+function wetSection(i){
+ const [lo,hi]=i===0?[75,249]:[26,298];
+ return sceneArt(17,sceneRow(17,i)[0]+'. Тепло направлено от стали к жидкости.',paint=>{
+  let s=steel(16,123,292,55,paint)+rect(23,136,82,32,'s1','none',0,4)+txt(64,159,'Сталь','ink',21,1);
+  s+=txt(162,27,['Остаток воды','Испарение','Капля над паром'][i],'ink',21,1);
+  if(i===2){
+   s+=oval(162,75,78,25,'air','info',2.8);
+   s+=rect(82,101,160,21,'liquid','warn',1.8,4,'data-vapour="true"')+rect(82,101,160,21,paint('hatch'));
+   s+=arrow(81,112,37,112,'warn',2.5,10,true)+arrow(243,112,287,112,'warn',2.5,10,true);
+   s+=arrow(162,164,162,86,'bad',3,11,true,'5 4');
+   s+=txt(160,207,'Прямого контакта нет','dim',20,1);
+  }else{
+   const d=i===0?'M75 123C91 43 233 43 249 123Z':'M26 123C35 98 67 110 94 104Q162 101 227 104C253 108 289 99 298 123Z';
+   s+=path(d,'info',2.5,'air')+line(lo,123,hi,123,'accent',4);
+   for(const x of (i===1?[82,133,185,235]:[162]))s+=path('M'+x+' '+(i===1?89:61)+'q-7 -7 0 -13q6 -6 0 -13','info',2.2);
+   for(const x of (i===1?[126,177,229]:[162]))s+=arrow(x,165,x,i===1?109:93,'bad',3,11);
+   s+=line(lo,186,hi,186,'accent',3)+line(lo,180,lo,192,'accent',2.2)+line(hi,180,hi,192,'accent',2.2)+txt(162,210,'Контакт','accent',20,1);
+  }
+  return s;
+ });
+}
+function wetGraph(i){
+ const points=[[65,132],[160,65],[268,141]], [x,y]=points[i];
+ return sceneArt(17,'Качественная зависимость теплоотдачи от температуры поверхности. '+sceneRow(17,i)[1]+'.',()=>{
+  let s=txt(11,24,'Отвод тепла','ink',20,1,'start')+arrow(22,164,22,39,'edge',2,9)+arrow(22,164,312,164,'edge',2,9)+
+    txt(305,203,'Температура стали','dim',21,0,'end');
+  s+=line(x,y,x,164,'accent',2,'5 4')+line(22,y,x,y,'accent',2,'5 4');
+  s+=path('M34 146Q49 142 65 132C99 111 120 65 160 65S222 141 268 141Q287 141 303 130','info',3.2);
+  points.forEach(([u,v],j)=>{
+   s+=dot(u,v,i===j?7:4,'s1',i===j?'accent':'edge',2.6);
+   s+=txt(u,v-14,['A','B','C'][j],i===j?'accent':'dim',21,1);
+  });
+  return s+dot(x,y,10,'none','accent',2);
+ });
+}
+function scenePair(n,i){
+ switch(n){
+  case 8:return [shotSection(i),shotGraph(i)];
+  case 11:return [feedSection(11,i),feedGraph(i)];
+  case 17:return [wetSection(i),wetGraph(i)];
+  case 19:return [feedSection(19,i),feedSection(19,i,true)];
+ }
+}
+function sceneFrame(n,i){
+ return scenePair(n,i).map(a=>'<div class="iPane">'+a+'</div>').join('');
+}
+function sceneMetrics(n,i){
+ return sceneRow(n,i).map((value,j)=>'<span>'+sceneUnits[n][j]+' <b>'+value+'</b></span>').join('');
+}
+function sceneLegend(n){
+ const liquid=key('Расплав',rect(1,3,24,14,'liquid','warn',1.8,2));
+ const pressure=key('Передача давления',arrow(1,10,25,10,'ink',2.4,8));
+ if(n===8)return liquid+key('Скорость',marker(13,10,'info',false))+key('Давление',marker(13,10,'warn',true));
+ if(n===11)return key('A · Ранний рост',marker(13,10,'info',false))+key('B · Поздний рост',marker(13,10,'warn',true))+key('Перекрытие',line(13,1,13,19,'bad',2,'6 4'));
+ if(n===17)return key('Жидкость',oval(13,10,11,6,'air','info',2))+key('Тепло',arrow(13,19,13,1,'bad',2.5,8))+key('Пар',path('M1 16L10 4M9 16L18 4M17 16L25 5','warn',2.4));
+ return liquid+pressure+key('Ход штифта',arrow(13,19,13,1,'ink',2.5,8));
+}
+function sceneSteps(n){
+ const d=scenes[n];
+ const phases=d.names.map((name,i)=>`<button type="button" data-event="${i}" aria-label="${n===17?'ABC'[i]:i+1} · ${name}" aria-pressed="${i===d.clock.index}"><b>${n===17?'ABC'[i]:i+1}</b><span>${name}</span></button>`).join('');
+ return `<div class="iEvents" role="group" aria-label="${n===17?'Режим поверхности':'Перейти к событию'}">${phases}</div>`;
+}
+function sceneBody(n,inside,local){
+ const d=scenes[n],k=d.clock.index;
+ const timing=n===17?'Отдельные опыты':n===8?'От начала хода':'После заполнения · рис. 11 и 19';
+ const actions=[['restart','reset','Сначала'],['back','prev','Назад'],['play','play','Пуск'],['forward','next','Далее']];
+ return `<p class="iQuestion">${d.question}</p><div class="iLive">
+ <div class="playerTop"><b data-current></b><span>${timing}</span></div>
+ <div class="iMetrics"></div>${inside}
+ <div class="iLegend">${sceneLegend(n)}</div>
+ <div class="iDeck"><div class="actions">${actions.map(([key,sym,text])=>`<button type="button" data-scene="${key}"${key==='play'?' class="hot"':''}>${icon(sym)}${text}</button>`).join('')}</div>
+ <span>Показ · 3 с на кадр</span></div>
+ ${sceneSteps(n)}
+ <div class="iSummary" role="status" aria-atomic="true" id="${local}-step">${d.hints[k]}</div></div>
+ <details><summary>Данные и допущения</summary><p>${d.source}</p>${sceneTable(n)}</details><div class="iPrint"></div>`;
+}
+function printScene(n){
+ const d=scenes[n];
+ // Ключевые разрезы в масштабе печати. Кривая остаётся общей для всех фаз.
+ const keys={8:[1,2,3,5,6],11:[2,3,5],17:[0,1,2],19:[2,3,4,5]}[n];
+ const art=(title,body)=>'<div class="iSheet"><b>'+title+'</b>'+body+'</div>';
+ let out=keys.map(i=>{
+   const title=n===17?'ABC'[i]+' · '+d.names[i]:sceneRow(n,i)[0]+' мс · '+d.names[i];
+   return art(title,n===19?feedSection(n,i,true):scenePair(n,i)[0]);
+ }).join('');
+ if(n!==19)out+=art(n===8?'Шкалы по событиям':n===11?'Давление в камере':'Качественное сравнение',scenePair(n,n===8?2:1)[1]);
+ return '<div class="iSheets">'+out+'</div>'+sceneTable(n)+'<p class="iLimit">'+d.source+'</p>';
+}
+// Общая шкала HP11 и HP19. Таймер относится только к видимому разделу.
+let deck=[],running=null,interval=0;
+function stopScene(){
+ clearTimeout(interval);
+ interval=0;
+ if(running)running.querySelector('[data-scene="play"]').innerHTML=icon('play')+'Пуск';
+ running=null;
+}
+function drawScene(frame,announce=false){
+ const n=Number(frame.dataset.fig),d=scenes[n],i=d.clock.index,last=d.names.length-1;
+ frame.dataset.index=i;
+ frame.querySelector('.iArt').innerHTML=sceneFrame(n,i);
+ frame.querySelector('[data-current]').textContent=(i+1)+' / '+(last+1)+' · '+d.names[i];
+ frame.querySelector('.iMetrics').innerHTML=sceneMetrics(n,i);
+ const summary=frame.querySelector('.iSummary');
+ summary.setAttribute('aria-live',announce?'polite':'off');
+ summary.textContent=d.hints[i];
+ for(const b of frame.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(+b.dataset.event===i));
+ frame.querySelector('[data-scene="back"]').setAttribute('aria-disabled',String(i===0));
+ frame.querySelector('[data-scene="forward"]').setAttribute('aria-disabled',String(i===last));
+ frame.querySelector('[data-scene="play"]').innerHTML=running===frame?icon('pause')+'Пауза':icon('play')+(i===last?'Ещё раз':'Пуск');
+}
+function moveScene(frame,index){
+ const d=scenes[frame.dataset.fig],last=d.names.length-1;
+ d.clock.index=clamp(index,0,last);
+ if(d.clock.index===last)stopScene();
+ for(const el of deck)if(scenes[el.dataset.fig].clock===d.clock)drawScene(el,el===frame);
+}
+function playScene(frame){
+ const d=scenes[frame.dataset.fig];
+ running=frame;
+ moveScene(frame,d.clock.index===d.names.length-1?0:d.clock.index);
+ function next(){
+  if(!frame.isConnected||running!==frame)return;
+  moveScene(frame,d.clock.index+1);
+  if(running===frame)interval=setTimeout(next,3000);
+ }
+ interval=setTimeout(next,3000);
+}
+function sceneClick(ev){
+ const b=ev.target.closest('.iProcess button[data-scene],.iProcess button[data-event]');
+ if(!b||b.getAttribute('aria-disabled')==='true')return;
+ const frame=b.closest('.iProcess'),i=scenes[frame.dataset.fig].clock.index;
+ const wasPlaying=running===frame;
+ stopScene();
+ stop();updatePlayer();
+ if(b.dataset.event!=null)return moveScene(frame,+b.dataset.event);
+ switch(b.dataset.scene){
+  case 'restart':return moveScene(frame,0);
+  case 'back':return moveScene(frame,i-1);
+  case 'forward':return moveScene(frame,i+1);
+  case 'play':if(!wasPlaying)playScene(frame);break;
+ }
+}
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
- const name=captions[n],cap=esc(b.cap);
+ const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
  const title=name?label(n)+' · '+name:label(n);
  const scale='<div class="iTools" role="group" aria-label="Масштаб рисунка '+n+'">'+
    '<button type="button" data-scale="-1" aria-label="Уменьшить рисунок '+n+'" aria-disabled="true">−</button>'+
@@ -897,8 +1221,8 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
- return '<div class="blk figwrap iFrame'+(name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
-   head+(active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
+ return '<div class="blk figwrap iFrame'+(scene?' iNew iProcess':name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
+   head+(scene?sceneBody(n,inside,local):active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
    '<div class="iControls"></div></div><details><summary>Пояснение и исходные данные</summary><p>'+basis+'</p>'+describeTable()+'</details><div class="iPrint"></div>':inside)+
    '<div id="'+local+'-caption" class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
@@ -978,6 +1302,11 @@ function configure(){
  root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
 }
 function preparePrint(){
+ stopScene();
+ for(const frame of document.querySelectorAll('.iProcess')){
+   frame.querySelector('.iPrint').innerHTML=printScene(+frame.dataset.fig);
+   frame.classList.add('has-print');
+ }
  stop();updatePlayer();
  for(const target of document.querySelectorAll('[data-ill="HP07"] .iPrint')){target.innerHTML=printed();target.closest('.iFrame').classList.add('has-print')}
 }
@@ -994,6 +1323,7 @@ let initialized=false;
 function mount(main){
  if(!initialized){
    initialized=true;
+   main.addEventListener('click',sceneClick);
    main.addEventListener('click',ev=>{
      const b=ev.target.closest('.iTools [data-scale]');
      if(b&&b.getAttribute('aria-disabled')!=='true')resize(b.closest('.iFrame'),Number(b.dataset.scale));
@@ -1007,9 +1337,12 @@ function mount(main){
    const motion=()=>{stop();if(root){$('still').checked=reduce.matches||prefsReduced;updatePlayer()}};
    if(reduce.addEventListener)reduce.addEventListener('change',motion);
    else if(reduce.addListener)reduce.addListener(motion);
-   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();updatePlayer()}});
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopScene();stop();updatePlayer()}});
  }
  stop();
+ stopScene();
+ deck=Array.from(main.querySelectorAll('.iProcess'));
+ for(const frame of deck)drawScene(frame);
  if(watch)watch.disconnect();
  root=main.querySelector('[data-ill="HP07"]');
  if(!root)return;
@@ -1029,7 +1362,8 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,warmChart,warmSeries,airFrame,hpDraw};
+return {block,mount,stage,warmChart,warmSeries,airFrame,hpDraw,
+ sceneFrame,sceneRow,printScene,feedState,injection};
 })();
 
 const FIGS={
@@ -1596,7 +1930,7 @@ b+=T(500,268,"• ускоренное окисление и H₂","tD ts")+T(50
 b+=T(360,374,"окно уточняют по сплаву, толщине стенки, длине пути течения и температуре формы","tD ts","middle");
 return S(720,384,b);},
 7:()=>ILL.stage(),
-8:()=>figProfile(false),
+8:()=>ILL.sceneFrame(8,0),
 9:()=>{let b=`<defs>`+
 `<pattern id="f7-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
 `<linearGradient id="f7-melt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--acc2)" stop-opacity=".42"/><stop offset="65%" stop-color="#ffa828" stop-opacity=".46"/><stop offset="100%" stop-color="#fff5c0" stop-opacity=".58"/></linearGradient>`+
@@ -1722,64 +2056,7 @@ b+=RC(22,240,216,66,"fS2","sL",8)+T(130,258,"1-я фаза · 0,1–0,6 м/с","
 b+=RC(252,240,216,66,"fS2",'stroke="var(--bad)" stroke-width="1.2"',8)+T(360,258,"2-я фаза · отклонение плато","tB ts","middle")+T(360,275,"факт ниже и позже уставки →","tD ts","middle")+T(360,290,"режим не подтверждён","tB ts","middle");
 b+=RC(482,240,216,66,"fS2",'stroke="var(--warn)" stroke-width="1.2"',8)+T(590,258,"Подпрессовка · задержка pм","tW ts","middle")+T(590,275,"проверить давление N₂ ПГА,","tD ts","middle")+T(590,290,"клапан и утечки гидротракта","tD ts","middle");
 return S(720,316,b);},
-11:()=>{let b=`<defs>`+
-`<pattern id="f9-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<linearGradient id="f9-gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ok)" stop-opacity=".22"/><stop offset="100%" stop-color="var(--ok)" stop-opacity="0"/></linearGradient>`+
-`<linearGradient id="f9-melt" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="var(--acc2)" stop-opacity=".42"/><stop offset="55%" stop-color="#ffa828" stop-opacity=".46"/><stop offset="100%" stop-color="#fff5c0" stop-opacity=".55"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Время нарастания подпрессовки и затвердевание питателя","tI tb","middle");
-// === ВЕРХНИЙ ГРАФИК (x=68..668, y=50..210) ===
-b+=RC(68,50,330,160,"fG",'opacity=".06"',0)+RC(398,50,270,160,"fD",'opacity=".05"',0);
-[56,107,158].forEach(y=>{b+=L(68,y,668,y,"ln","3 6");});
-[[120,56],[80,107],[40,158],[0,210]].forEach(([p,y])=>{b+=L(63,y,68,y,"ln")+T(59,y+3.5,String(p),"tD ts","end");});
-[[0,68],[100,268],[200,468],[300,668]].forEach(([t,x])=>{b+=L(x,210,x,215,"ln")+T(x,226,t===300?"300 мс":String(t),"tD ts",t===300?"end":"middle");});
-b+=L(68,50,68,210,"ln")+L(68,210,668,210,"ln");
-b+=T(64,42,"pм, МПа","tI ts","end");
-// Граница затвердевания питателя (~165 мс -> x=398)
-b+=L(398,42,398,210,"bd","5 4")+T(398,36,"питатель затвердел (барьер)","tB ts","middle");
-// Быстрая (зелёная) и запаздывающая (красная пунктир) кривые
-const gdD="M68,208 C128,205 174,116 232,82 C266,76 310,80 668,80";
-const bdD="M68,209 L398,207 C452,204 492,148 538,112 C568,100 604,102 668,102";
-b+=`<path d="${gdD} V210 H68 Z" fill="url(#f9-gd)"/>`;
-b+=PP(gdD,"gd",2.8)+PP(bdD,"bd",2.5,"6 4");
-b+=CC(232,82,4.5,"fG")+CC(232,82,8,"fN",'stroke="var(--ok)" stroke-width="1.2"')+CC(538,112,4.2,"fD");
-b+=T(234,66,"быстрый рост — давление успело в узел","tG ts","middle");
-b+=T(542,188,"запоздалый рост — узел уже изолирован","tB ts","middle");
-b+=T(233,244,"связь с горячим узлом открыта","tG ts","middle")+T(533,244,"связь потеряна (питатель замёрз)","tB ts","middle");
-b+=T(368,259,"время после завершения заполнения, мс (схематично)","tD ts","middle");
-// === НИЖНИЙ РЯД: ДВА ДЕТАЛЬНЫХ РАЗРЕЗА ПРЕСС-ФОРМЫ (y=276..446) ===
-b+=L(22,268,698,268,"ln");
-b+=T(360,285,"Что происходит в питателе и массивном горячем узле","tI tb","middle");
-// Левая панель: питатель жидкий
-b+=RC(22,296,328,150,"fS2",'stroke="var(--ok)" stroke-width="1.2"',9);
-b+=T(186,314,"1 · Питатель жидкий — давление доходит","tG ts","middle");
-// Стальной блок формы со штриховкой
-b+=RC(34,324,304,88,"fS","sL",6)+RC(34,324,304,88,"fN",'fill="url(#f9-ht)"',6);
-// Камера/литник -> жидкий питатель -> горячий узел
-b+=RC(44,344,54,48,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.2"',3)+RC(44,344,54,48,"fN",'fill="url(#f9-melt)"',3);
-b+=RC(98,358,112,20,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.2"',0)+RC(98,358,112,20,"fN",'fill="url(#f9-melt)"',0);
-b+=RC(210,334,116,68,"fW",'opacity=".72" stroke="var(--ok)" stroke-width="1.4"',8)+RC(210,334,116,68,"fN",'fill="url(#f9-melt)"',8);
-// Стрелки передачи давления через жидкий питатель в узел
-b+=L(106,368,144,368,"gd")+ARR(152,368,"fG")+L(162,368,200,368,"gd")+ARR(208,368,"fG");
-b+=L(268,342,268,354,"gd")+L(268,394,268,382,"gd")+L(226,368,238,368,"gd")+L(310,368,298,368,"gd");
-b+=T(71,371,"камера","tI ts","middle")+T(154,394,"жидкий питатель","tA ts","middle")+T(268,371,"горячий узел","tI ts","middle");
-b+=T(186,431,"давление сжимает расплав в узле → усадка компенсируется","tD ts","middle");
-// Правая панель: питатель затвердел
-b+=RC(370,296,328,150,"fS2",'stroke="var(--bad)" stroke-width="1.2"',9);
-b+=T(534,314,"2 · Питатель затвердел — узел изолирован","tB ts","middle");
-b+=RC(382,324,304,88,"fS","sL",6)+RC(382,324,304,88,"fN",'fill="url(#f9-ht)"',6);
-// Камера под давлением -> затвердевший питатель (холодная пробка) -> узел с усадочной порой
-b+=RC(392,344,54,48,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.2"',3)+RC(392,344,54,48,"fN",'fill="url(#f9-melt)"',3);
-b+=RC(446,358,112,20,"fB",'opacity=".32" stroke="var(--bad)" stroke-width="1.4"',0);
-for(let x=456;x<=546;x+=14)b+=L(x,359,x+8,377,"ln");
-b+=L(452,368,484,368,"ac")+ARR(490,368)+PP("M498,360 L514,376 M514,360 L498,376","bd",2.6);
-b+=RC(558,334,116,68,"fW",'opacity=".52" stroke="var(--warn)" stroke-width="1.3"',8);
-// Усадочная пора в центре горячего узла
-b+=`<path d="M594,373 L606,363 L614,371 L628,360 L638,370 L626,380 L612,376 L602,383 Z" class="fS2" stroke="var(--bad)" stroke-width="1.8"/>`;
-b+=T(419,371,"камера","tI ts","middle")+T(502,394,"питатель замёрз","tB ts","middle")+T(616,350,"горячий узел","tI ts","middle");
-b+=RC(572,387,88,13,"fS2",'opacity=".9"',4)+T(616,397,"усадочная пора","tB ts","middle");
-b+=T(534,431,"давление в камере есть, но в узел не проходит","tD ts","middle");
-return S(720,456,b);},
+11:()=>ILL.sceneFrame(11,0),
 12:()=>{let b=`<defs>`+
 `<pattern id="f10-htA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
 `<pattern id="f10-htB" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
@@ -2049,63 +2326,7 @@ b+=RC(20,312,680,52,"fS2",'stroke="var(--ok)" stroke-width="1.2"',9);
 b+=T(360,331,"Альтернативы водному спрею: MQL (микрораспыление) и электростатика (порошок / мокрая)","tG ts","middle");
 b+=T(360,349,"→ в разы меньше воды и пара, слабее термошок вставок (выше ресурс формы), чище вентканалы и вакуумный клапан","tD ts","middle");
 return S(720,376,b);},
-17:()=>{let b=`<defs>`+
-`<pattern id="f17l-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".36"/></pattern>`+
-`</defs>`;
-b+=T(360,19,"Эффект Лейденфроста: смачивание поверхности формы и теплоотдача при распылении","tI tb","middle");
-// Верхний график: Tф = 100..420 °C -> X = 64..668 (1.8875 px/°C)
-const X=t=>64+(t-100)/320*604;
-b+=RC(X(100),46,X(180)-X(100),158,"fC",'opacity=".06"',0);
-b+=RC(X(180),46,X(260)-X(180),158,"fG",'opacity=".11"',0);
-b+=RC(X(260),46,X(320)-X(260),158,"fW",'opacity=".08"',0);
-b+=RC(X(320),46,X(420)-X(320),158,"fD",'opacity=".09"',0);
-[180,260,320,350].forEach(t=>b+=L(X(t),46,X(t),204,t===180||t===260?"gd":t===320?"wn":"bd","4 4"));
-[86,126,166].forEach(y=>b+=L(64,y,668,y,"ln","3 6"));
-b+=L(64,46,64,204,"ln")+L(64,204,668,204,"ln");
-b+=T(64,38,"теплоотдача и смачивание α (отн.)","tI ts");
-b+=T((X(100)+X(180))/2,59,"холодно","tC ts","middle")+T((X(180)+X(260))/2,59,"окно смачивания","tG ts","middle")+T((X(260)+X(320))/2,59,"переход","tW ts","middle")+T((X(320)+X(420))/2,59,"эффект Лейденфроста","tB ts","middle");
-// Кривая смачивания/кипения Нукиямы
-b+=PP("M64,174 C126,162 178,108 242,78 C294,55 344,62 392,94 C440,126 472,168 514,184 C558,195 612,191 668,185","ac",2.8);
-// Ключевые точки: пик смачивания и точка Лейденфроста
-b+=CC(290,65,4.8,"fG")+T(290,82,"пик смачивания","tG ts","middle");
-b+=CC(514,184,5,"fD")+CC(514,184,9,"fN",'stroke="var(--bad)" stroke-width="1.3"');
-b+=L(514,174,514,132,"bd")+RC(422,106,184,26,"fS2",'stroke="var(--bad)" stroke-width="1.1"',6)+T(514,122,"точка Лейденфроста ≈ 320–350 °C","tB ts","middle");
-// Шкала температуры X
-[[100,"100"],[180,"180"],[260,"260"],[320,"320"],[350,"350"],[420,"420 °C"]].forEach(([t,lb])=>{
-b+=L(X(t),204,X(t),209,"ln")+T(X(t),220,lb,t===180||t===260?"tG ts":t>=320&&t<=350?"tB ts":"tD ts",t===420?"end":"middle");
-});
-b+=T(366,232,"температура поверхности формы Tф, °C →","tD ts","middle");
-// Нижний ряд: 3 мини-разреза поведения капли водной смазки на стали формы
-const drops=[
-[20,"1 · Холодная форма (< 180 °C)","влага не успевает испариться","→ лужа, пар и газовые поры","cyan","tC"],
-[252,"2 · Рабочее окно (180–260 °C)","капля смачивает сталь равномерно","→ плотная разделительная плёнка","ok","tG"],
-[484,"3 · Перегрев (> 320–350 °C)","капля отскакивает на слое пара","→ нет плёнки, приваривание, термошок","bad","tB"]
-];
-drops.forEach(([x,ttl,l1,l2,scn,tc],di)=>{
-const c=x+108;
-b+=RC(x,244,216,126,"fS2",`stroke="var(--${scn})" stroke-width="1.1"`,9)+T(c,262,ttl,tc+" ts","middle");
-// Стальная стенка формы
-b+=RC(x+14,308,188,20,"fS","sL",2)+RC(x+14,308,188,20,"fN",'fill="url(#f17l-ht)"',2)+T(c,322,"сталь формы","tD ts","middle");
-if(di===0){
-b+=RC(x+44,296,128,12,"fC",'opacity=".55" stroke="var(--cyan)" stroke-width="1.2"',6)+T(c,305,"лужа","tI ts","middle");
-b+=PP(`M${c-22},292 q4,-7 0,-14 M${c+18},292 q-4,-7 0,-14`,"cy",1.4);
-}
-if(di===1){
-b+=RC(x+24,302,168,6,"fG",'opacity=".82"',3);
-[x+56,x+88,x+120,x+152].forEach(bx=>b+=CC(bx,297,2.2,"fG")+L(bx,293,bx,284,"gd","2 2"));
-b+=T(c,280,"равномерная плёнка","tG ts","middle");
-}
-if(di===2){
-// Паровая подушка + левитирующая отскакивающая капля
-b+=RC(x+46,300,124,7,"fW",'opacity=".32" stroke="var(--warn)" stroke-width="1" stroke-dasharray="3 2"',3);
-b+=`<ellipse cx="${c}" cy="290" rx="18" ry="8" class="fC" opacity=".68" stroke="var(--cyan)" stroke-width="1.3"/>`;
-b+=PP(`M${c-36},274 Q${c-18},290 ${c-12},284 M${c+12},284 Q${c+24},272 ${c+42},276`,"bd",1.5)+ARR(c+46,276,"fD");
-b+=T(x+44,282,"отскок!","tB ts","middle")+T(c+56,305,"пар","tW ts","middle");
-}
-b+=T(c,346,l1,"tD ts","middle")+T(c,360,l2,"tD ts","middle");
-});
-b+=T(360,388,"на перегретый стержень не «льют больше смазки» — сначала снижают температуру внутренним охлаждением (модуль 12)","tD ts","middle");
-return S(720,398,b);},
+17:()=>ILL.sceneFrame(17,0),
 18:()=>{let b=`<defs>`+
 `<radialGradient id="f15-gas" cx="35%" cy="32%" r="65%"><stop offset="0%" stop-color="#fff" stop-opacity=".55"/><stop offset="55%" stop-color="var(--cyan)" stop-opacity=".45"/><stop offset="100%" stop-color="var(--blue)" stop-opacity=".75"/></radialGradient>`+
 `<pattern id="f15-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".32"/></pattern>`+
@@ -2176,53 +2397,7 @@ b+=T(cx,308,loc1,"tD ts","middle")+T(cx,322,loc2,"tD ts","middle");
 b+=T(cx,366,i===0?"0,1–3 мм · гладкий блеск":i===1?"междендритная сеть":"сочетание обеих форм","tD ts","middle");
 });
 return S(720,394,b);},
-19:()=>{let b=`<defs>`+
-`<pattern id="f16-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
-`<linearGradient id="f16-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".48"/><stop offset="50%" stop-color="#ffa828" stop-opacity=".42"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".38"/></linearGradient>`+
-`<linearGradient id="f16-pin" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#fff" stop-opacity=".28"/><stop offset="50%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".30"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"Передача давления в горячий узел и локальная подпрессовка (squeeze pin)","tI tb","middle");
-// === ЛЕВАЯ ПАНЕЛЬ: ОБЫЧНАЯ СХЕМА (ПИТАТЕЛЬ ЗАМЁРЗ) ===
-b+=RC(20,36,330,256,"fS2",'stroke="var(--bad)" stroke-width="1.2"',9);
-b+=T(185,55,"1 · Питатель затвердел (обычная схема)","tB","middle");
-// Блок формы со штриховкой
-b+=RC(32,66,306,174,"fS","sL",6)+RC(32,66,306,174,"fN",'fill="url(#f16-ht)"',6);
-// Камера/литник под давлением -> замёрзший питатель -> отливка с массивным узлом
-b+=RC(42,102,42,40,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.2"',3)+RC(42,102,42,40,"fN",'fill="url(#f16-melt)"',3)+T(63,125,"камера","tI ts","middle");
-b+=RC(84,114,56,16,"fB",'opacity=".32" stroke="var(--bad)" stroke-width="1.4"',0);
-for(let x=90;x<=126;x+=12)b+=L(x,115,x+6,129,"ln");
-b+=L(86,122,104,122,"ac")+ARR(110,122)+PP("M116,116 L128,128 M128,116 L116,128","bd",2.4);
-// Тонкая стенка (уже твёрдая корка) + массивный узел с жидким ядром и усадочной порой
-b+=`<path d="M140,108 H314 V216 H226 V136 H140 Z" class="fS2" stroke="var(--line2)" stroke-width="1.3"/>`;
-b+=RC(242,150,56,50,"fW",'opacity=".48" stroke="var(--warn)" stroke-width="1.2"',12);
-b+=`<path d="M254,180 L264,170 L272,178 L284,168 L290,178 L278,186 L264,184 Z" class="fS2" stroke="var(--bad)" stroke-width="1.8"/>`;
-b+=T(118,98,"питатель замёрз","tB ts","middle")+T(234,98,"тонкая стенка","tD ts","middle");
-b+=T(140,168,"горячий узел","tW ts")+T(140,182,"усадочная пора","tB ts")+L(216,174,250,174,"bd","3 2");
-b+=T(185,260,"Давление из камеры не проходит через замёрзший","tD ts","middle")+T(185,275,"питатель — в центре узла возникает усадка","tB ts","middle");
-// === ПРАВАЯ ПАНЕЛЬ: SQUEEZE PIN (ЛОКАЛЬНАЯ ПОДПРЕССОВКА) ===
-b+=RC(370,36,330,256,"fS2",'stroke="var(--ok)" stroke-width="1.2"',9);
-b+=T(535,55,"2 · Локальная подпрессовка (squeeze pin)","tG","middle");
-b+=RC(382,66,306,174,"fS","sL",6)+RC(382,66,306,174,"fN",'fill="url(#f16-ht)"',6);
-b+=RC(392,102,42,40,"fW",'opacity=".88" stroke="var(--warn)" stroke-width="1.2"',3)+RC(392,102,42,40,"fN",'fill="url(#f16-melt)"',3)+T(413,125,"камера","tI ts","middle");
-b+=RC(434,114,56,16,"fB",'opacity=".25" stroke="var(--line2)" stroke-width="1.2"',0)+T(468,98,"питатель замёрз","tD ts","middle");
-// Отливка + плотный дожатый узел (зелёная зона)
-b+=`<path d="M490,108 H664 V216 H576 V136 H490 Z" class="fS2" stroke="var(--line2)" stroke-width="1.3"/>`;
-b+=RC(592,148,56,42,"fG",'opacity=".28" stroke="var(--ok)" stroke-width="1.4"',10)+T(620,172,"плотно","tG ts","middle");
-// Штифт squeeze pin с втулкой, уплотнениями и гидроцилиндром привода снизу
-b+=RC(608,194,24,46,"fS2","sL",1);
-b+=RC(612,184,16,56,"fB",'opacity=".72" stroke="var(--blue)" stroke-width="1.4"',2)+RC(612,184,16,56,"fN",'fill="url(#f16-pin)"',2);
-b+=L(612,206,628,206,"ln")+L(612,214,628,214,"ln");
-b+=RC(600,236,40,14,"fS","sL",3)+L(620,234,620,194,"gd")+ARU(620,188,"fG");
-b+=T(492,172,"squeeze pin","tI ts")+T(492,186,"дожимает узел","tG ts")+T(492,200,"(гидропривод)","tD ts")+L(566,184,610,204,"gd");
-b+=T(535,260,"Штифт сдвигает расплав напрямую в горячем узле","tD ts","middle")+T(535,275,"после заполнения — путь через питатель не нужен","tG ts","middle");
-// === ШКАЛА ВРЕМЕНИ ДЕЙСТВИЯ ПОДПРЕССОВКИ ===
-b+=L(20,308,700,308,"ln");
-b+=L(56,344,664,344,"ln")+PP("M56,344 H348","gd",4.5)+PP("M348,344 H664","wn",4.5,"6 4");
-[[56,"конец заполнения","tD ts","start"],[348,"питатель затвердел","tB ts","middle"],[664,"узел затвердел","tD ts","end"]].forEach(([x,lb,cl,an])=>{
-b+=L(x,336,x,352,"ln")+CC(x,344,3.5,x===348?"fD":"fDim")+T(x,328,lb,cl,an);
-});
-b+=T(202,368,"работает подпрессовка камеры","tG ts","middle")+T(506,368,"работает только squeeze pin (момент хода критичен)","tW ts","middle");
-return S(720,382,b);},
+19:()=>ILL.sceneFrame(19,0),
 20:()=>{let b=`<defs>`+
 `<pattern id="f17-ht" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--line2)" stroke-width=".9" opacity=".32"/></pattern>`+
 `</defs>`;
@@ -3738,7 +3913,7 @@ const PARTS=[
         blocks: [
           FIG(
             8,
-            "Профиль впрыска: оранжевая кривая — скорость поршня (левая шкала, м/с), циановая пунктирная — давление на металл (правая шкала, МПа); шкалы разные, поэтому сравнивают форму кривых и положение событий, а не высоту линий. Переключение с первой фазы на вторую — ключевое событие: раньше — захват воздуха, позже — спаи и недолив; после заполнения давление растёт до подпрессовки, пока питатель ещё жидкий."
+            "Круг отмечает скорость поршня, ромб — давление на металл у поршня. Отметки 1–7 на графике обозначают события. Расстояния между ними условны. Длительности берите из таблицы."
           ),
           TB(
             ["Фаза", "Задача", "Стартовый ориентир", "Риск ошибки"],
@@ -4037,7 +4212,7 @@ const PARTS=[
           ),
           FIG(
             11,
-            "Давление подпрессовки должно дойти до горячего узла, пока канал через питатель остаётся жидким (верхний график; времена схематичны и зависят от толщины питателя): быстрый рост успевает до затвердевания питателя, запоздалый — уже после, когда узел изолирован затвердевшим металлом, и давление в камере на его усадку не влияет (нижний ряд)."
+            "Сравните подъём давления в точке P с потерей жидкой связи. Только ранний подъём приходится на открытый канал. У рис. 11 и 19 общий отсчёт времени и общий курсор."
           ),
           RULES(
             [
@@ -4459,7 +4634,7 @@ const PARTS=[
           SUB("Эффект Лейденфроста и контроль разведения смазки"),
           FIG(
             17,
-            "Эффект Лейденфроста при распылении водной смазки: максимум смачивания и теплоотдачи лежит в рабочем окне 180–260 °C; выше ~320–350 °C под каплями возникает паровая подушка и раствор отскакивает без образования плёнки. Внизу — три режима поведения капли на стальной поверхности формы."
+            "Полоса под сталью отмечает участок прямого контакта в сечении. Стрелки показывают направление потока тепла. Высота качественной кривой характеризует теплосъём. По ней нельзя определить площадь контакта или назначить температуру формы."
           ),
           P(
             "Водная смазка ложится на сталь только в ограниченном температурном окне. Если локальная температура поверхности формы превышает примерно 320–350 °C, возникает эффект Лейденфроста: капли раствора мгновенно образуют паровую подушку и отскакивают, не смачивая металл. Исследования на стали 1.2344 / H13 (Cuadrado et al., Lubricants 2025) подтверждают, что именно теплосъём и точка Лейденфроста (LFP), а не комнатный угол смачивания, напрямую коррелируют с защитой от приваривания алюминия — эфирные смазки с анти-лейденфростовыми присадками сдвигают LFP вверх. Попытка «залить больше смазки» на перегретый стержень не формирует разделительную плёнку, зато резко усиливает термошок, разгар и газовыделение — сначала нужно снять перегрев внутренним охлаждением (" + xref(2, "m12", "модуль 12") + ")."
@@ -4514,7 +4689,7 @@ const PARTS=[
           ),
           FIG(
             19,
-            "Передача давления в горячий узел: слева после затвердевания тонкого питателя давление из камеры не доходит до узла и возникает усадочная пора; справа локальный штифт (squeeze pin) дожимает расплав напрямую в горячем узле в обход затвердевшего питателя. Внизу — схематичная шкала времени действия подпрессовки."
+            "Горизонтальный поршень действует со стороны камеры. Вертикальный штифт действует прямо в горячем узле. Увеличенный ход показан относительно неподвижной отметки. У рис. 11 и 19 общая шкала времени."
           ),
           CAL(
             "info",
