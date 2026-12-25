@@ -534,6 +534,76 @@ body.light .figwrap.iNew{--page:#f1f3f1;--s1:#fff;--s2:#f6f7f5;--s3:#e8eeed;--in
  .iProcess .iPrint .tableFrame{margin-top:7px}
  .iProcess .iPrint table{min-width:0;font-variant-numeric:tabular-nums}
 }
+/* ILL-05.3 · Поля и рисунок используют один расчёт. */
+.iFrame.iNew.iCalc .iArt{min-width:0}
+.iCalc .w-body{padding:0}
+.iCalc .iLive{gap:9px}
+.iCalc .iFields,.iCalc .iNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:7px;min-width:0}
+.iCalc .iFields>div,.iCalc .iNumbers>div{min-width:0;background:var(--s2);border-radius:8px;padding:8px 11px}
+.iCalc .iFields label,.iCalc .iFields small,.iCalc .iNumbers span{display:block;color:var(--body);font:500 .9rem/1.35 var(--txt)}
+.iCalc .iFields small{margin-top:5px;color:var(--dim)}
+.iCalc .iFields label{font-weight:700}
+.iCalc input[type=number]{display:block;background:var(--s1);border:1px solid var(--edge);border-radius:6px;color:var(--ink);font:700 1.07rem/1.3 var(--txt);min-height:44px;width:100%;min-width:0;padding:7px 10px;margin-top:5px}
+.iCalc input[aria-invalid=true]{border:2px solid var(--bad)}
+.iCalc input:focus{outline:2px solid var(--info);outline-offset:1px}
+.iCalc .iPresets{display:flex;flex-wrap:wrap;margin:-2px}
+.iCalc .iPresets button{margin:2px;flex:1 1 auto;padding:6px 10px;overflow-wrap:anywhere;white-space:normal}
+.iCalc button[data-restore]{color:var(--accent);border-color:var(--accent)}
+.iCalc button:disabled{color:var(--dim);border-color:var(--line);cursor:default}
+.iCalc .iNumbers>div{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;background:var(--wash);padding:8px 12px}
+.iCalc .iNumbers b+span{padding-left:6px}
+.iCalc .iNumbers b{font:700 1.16rem/1.35 var(--txt);color:var(--accent);margin-left:auto}
+.iCalc .iProblem{padding:10px 12px;border:2px solid var(--bad);border-radius:6px;font-weight:600;color:var(--ink)}
+.iCalc [hidden],.iCalc .no-result .iView,.iCalc .no-result .iLegend,.iCalc .no-result .iSummary{display:none!important}
+.iCalc .iLegend{margin:0;color:var(--body);padding:4px}
+.iCalc .iSummary{font-size:.94rem;line-height:1.45;padding:10px 13px}
+.iCalc .iSummary p{margin:4px 0 0}
+.iCalc .seg{margin:-3px}
+.iCalc .seg button{flex:1 1 auto}
+.iCalc details p{padding:4px 0 10px}
+.iCalc .tableFrame{overflow:auto}
+.iCalc table{min-width:0}
+.iCalc th,.iCalc td{font-size:.9rem;letter-spacing:normal;text-transform:none}
+@media (max-width:740px){
+ .iCalc .iFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .iCalc .iFields>div{padding:7px}
+ .iCalc .iNumbers{grid-template-columns:1fr}
+ .iCalc .iNumbers>div{padding:5px 9px}
+ .iCalc .iNumbers b{font-size:1.06rem}
+}
+@media print{
+ .skip-link{display:none!important}
+ .iCalc .iPrint .iLegend{font-size:9.5pt;margin:0}
+ .iCalc .iPrint .tableFrame table{min-width:0}
+ .iCalc .iPrint p{line-height:1.35}
+}
+.iCalc input[type=range]{width:100%;margin:0;height:36px;background:linear-gradient(var(--accent),var(--accent)) center/100% 4px no-repeat}
+.iCalc input[type=range]::-webkit-slider-thumb{border:2px solid var(--accent);background:var(--s1);box-shadow:none}
+.iCalc input[type=range]::-moz-range-thumb{border:2px solid var(--accent);background:var(--s1)}
+.iCalc .iCompare{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:12px}
+.iCalc .iPlot,.iCalc .iLimits{min-width:0}
+.iCalc .iPlot{border-radius:8px;border:1px solid var(--line);padding:4px}
+.iCalc .iLimits{display:grid;gap:8px}
+.iCalc .iBound{display:grid;grid-template-columns:1fr auto;column-gap:5px;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:7px 9px;margin:4px 0;font-size:.9rem}
+.iCalc .iBound b,.iCalc .iBound strong{text-align:right}
+.iCalc .iBound span,.iCalc .iBound strong{color:var(--body)}
+.iCalc .chosen{border-color:var(--accent);background:var(--wash)}
+.iCalc .iToggle,.iCalc .iReserve{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:.9rem}
+.iCalc .iToggle{cursor:pointer;min-height:44px}
+.iCalc .iToggle input{width:20px;height:20px;accent-color:var(--accent)}
+.iCalc .iReserve{justify-content:space-between}
+.iCalc .no-result .iCompare,.iCalc .no-result .iReserve{display:none}
+@media screen and (max-width:740px){
+ .iCalc .iCompare{grid-template-columns:minmax(0,1fr);gap:8px}
+ .iCalc .iFields label{min-height:2.7em}
+ .iCalc .iBound{padding:6px 5px}
+}
+@media print{
+ .iCalc .iPrint svg.ill{max-height:80mm}
+ .iCalc .iBound{font:400 9pt/1.35 var(--txt)}
+}
+.iCalc .iToggle input{margin-right:6px}
+.iCalc .iFields input[type=range]{height:44px}
 </style>
 </head>
 <body data-part="1">
@@ -860,7 +930,7 @@ const $=key=>root.querySelector('[data-ui="'+key+'"]');
 const code=n=>'HP'+String(n).padStart(2,'0');
 const label=n=>'Рис. '+n;
 const reference=7;
-const captions={"7": "Волна в камере прессования", "15": "Прогрев формы и контроль первой отливки"};
+const captions={"13": "Рабочая точка P–Q²", "7": "Волна в камере прессования", "15": "Прогрев формы и контроль первой отливки"};
 const basis="M6 · сравнение режимов в камере прессования. В исходном рисунке одновременно меняются уровень заливки и форма волны. В образце эти два сравнения можно провести раздельно.";
 const note="На каком шаге воздух теряет связь с выходом из втулки?";
 const stage=()=>hpDraw(st.HP07);
@@ -1208,6 +1278,223 @@ function sceneClick(ev){
  }
 }
 
+function validateCalc(data){
+ const result={ok:true};
+ for(const [id,title,unit,min,max,base,step] of calcInputs){
+  const raw=data[id],value=typeof raw==='number'?raw:
+    typeof raw==='string'&&raw.trim()!==''?Number(raw):NaN;
+  if(!Number.isFinite(value)||value<min||value>max||(step&&(value-min)%step!==0)){
+   const suffix=step?' с шагом '+step:'';
+   return {ok:false,id,error:title+' · введите число от '+min+' до '+max+' '+unit+suffix+'.'};
+  }
+  result[id]=value;
+ }
+ return result;
+}
+function calcFields(){
+ return '<div class="iFields">'+calcInputs.map(([id,title,unit,min,max,base,step])=>
+  `<div><label for="${id}">${title}, ${unit}</label>
+  <input id="${id}" type="number" min="${min}" max="${max}" step="${step||'any'}" value="${base}" required>
+  ${step?`<input type="range" min="${min}" max="${max}" step="${step}" value="${base}" data-link="${id}" aria-label="${title}, ${unit}">`:`<small>${min}–${max} ${unit}</small>`}</div>`).join('')+'</div>';
+}
+function readCalc(root){
+ return Object.fromEntries(calcInputs.map(([id])=>[id,root.querySelector('#'+id).value]));
+}
+function problemText(m){return 'Расчёт снят. '+m.error}
+function showProblem(root,m,errId){
+ const error=root.querySelector('#'+errId);
+ error.hidden=m.ok;
+ error.textContent=m.ok?'':problemText(m);
+ root.classList.toggle('no-result',!m.ok);
+ for(const [id] of calcInputs){
+  const field=root.querySelector('#'+id);
+  if(id===m.id){
+   field.setAttribute('aria-invalid','true');
+   field.setAttribute('aria-describedby',errId);
+  }else{
+   field.removeAttribute('aria-invalid');
+   field.removeAttribute('aria-describedby');
+  }
+ }
+}
+function connectCalc(root,state,model,draw){
+ const field=id=>root.querySelector('#'+id);
+ const options=root.querySelectorAll('[data-choice]');
+ function update(){
+  const raw=readCalc(root),m=model(raw);
+  for(const [id,,,,,,step] of calcInputs){
+   // Отсутствие значения сохраняем явно, чтобы после перехода не возник старый результат.
+   state[id]=raw[id]===''?'':Number(raw[id]);
+   if(step){
+    const range=root.querySelector('[data-link="'+id+'"]');
+    range.hidden=!field(id).validity.valid;
+    if(!range.hidden)range.value=raw[id];
+   }
+  }
+  draw(m);
+ }
+ function assign(values){
+  for(const [id] of calcInputs)if(id in values)field(id).value=values[id]??'';
+  update();
+ }
+ root.addEventListener('input',ev=>{
+  const id=ev.target.dataset.link;
+  if(id)field(id).value=ev.target.value;
+  update();
+ });
+ root.addEventListener('click',ev=>{
+  const button=ev.target.closest('button');
+  if(!button)return;
+  if(button.hasAttribute('data-restore')){
+   for(const b of options)b.setAttribute('aria-pressed',String(b===options[0]));
+   for(const input of root.querySelectorAll('input[type=checkbox]'))input.checked=false;
+   assign(Object.fromEntries(calcInputs.map(([id,,,,,base])=>[id,base])));
+  }else if(button.dataset.choice){
+   for(const b of options)b.setAttribute('aria-pressed',String(b===button));
+   update();
+  }
+ });
+ assign(state);
+ return assign;
+}
+function metric(id,name,unit){
+ return `<div><span>${name}</span><b id="${id}">—</b>${unit?`<span>${unit}</span>`:''}</div>`;
+}
+
+/* ILL-05.3 · M11. Единая рабочая точка для рисунка, таблицы и сводки. */
+const calcInputs=[
+ ['qD','Диаметр D','мм',60,110,80,1],
+ ['qG','Площадь Aг','мм²',250,900,500,10],
+ ['qA','Аккумулятор','%',60,100,100,1],
+ ['qV','Объём V','см³',50,5000,650]
+];
+const pqModes=[['both','Оба условия'],['speed','Скорость'],['time','Время']];
+const limits={speed:[25,60],time:[20,100]};
+function pqModel(values){
+ const v=validateCalc(values);
+ if(!v.ok)return v;
+ const {qD:D,qG:G,qA:A,qV:V}=v;
+ const area=Math.PI*D*D/4,pMax=502700/area*A/100,qMax=area*8/1000,k=0.1856*(500/G)**2;
+ const q2=pMax/(k+pMax/qMax**2),q=Math.sqrt(q2),p=k*q2,vg=q*1000/G,t=V/q;
+ const speed=limits.speed.map(u=>u*G/1000),time=[V/limits.time[1],V/limits.time[0]];
+ const both=[Math.max(speed[0],time[0]),Math.min(speed[1],time[1])];
+ return {...v,pMax,qMax,k,q2,q,p,vg,t,speed,time,both,
+  inWindow:q>=both[0]&&q<=both[1],timeOK:q>=time[0]&&q<=time[1],
+  speedOK:q>=speed[0]&&q<=speed[1],pressureOK:pMax>=40&&pMax<=120,load:p/pMax};
+}
+const pqBase=pqModel({qD:80,qG:500,qA:100,qV:650});
+function pqWindow([lo,hi]){
+ if(lo>hi)return 'Нет пересечения';
+ return (lo===hi?fmt(lo,3):fmt(lo,3)+'–'+fmt(hi,3))+' л/с';
+}
+function pqScale(){
+ // Постоянные оси позволяют непосредственно сравнить перемещения при смене примера.
+ const xMax=1600,yMax=200;
+ return {xMax,yMax,x:z=>52+268*z/xMax,y:p=>231-184*p/yMax};
+}
+function pqPlot(m,mode='both',nominal=false){
+ if(!m.ok)return '';
+ const {xMax,yMax,x,y}=pqScale(),[lo,hi]=m[mode],cx=x(m.q2),cy=y(m.p);
+ const caption='P–Q². Рабочая точка Q = '+fmt(m.q,3)+' л/с, Q² = '+fmt(m.q2,2)+' (л/с)², P = '+fmt(m.p,2)+' МПа. '+pqModes.find(a=>a[0]===mode)[1]+'. '+pqWindow(m[mode])+'.';
+ return svg(352,302,caption,paint=>{
+  let s=txt(13,25,'P, МПа','ink',22,1,'start')+txt(338,293,'Q², (л/с)²','ink',22,1,'end');
+  // Окно определяется ограничениями расхода, а не произвольными отсечками по давлению.
+  if(lo<=hi&&lo*lo<=xMax){
+   const a=x(lo*lo),b=x(Math.min(xMax,hi*hi));
+   s+=rect(a,47,b-a,184,'wash','none',1,0,'data-band="'+mode+'"')
+     +rect(a,47,b-a,184,paint('hatch'),'none',1,0,'opacity=".35"')
+     +line(a,47,a,231,'accent',2,'6 4');
+   if(hi>lo&&hi*hi<=xMax)s+=line(b,47,b,231,'accent',2,'6 4');
+  }
+  for(let i=0;i<=4;i++){
+   const z=xMax*i/4,h=yMax*i/4;
+   if(i)s+=line(x(z),47,x(z),231,'line',1.25)+line(52,y(h),320,y(h),'line',1.25);
+   s+=txt(x(z),258,String(z),'body',22,0,'middle')
+     +txt(43,y(h)+7,String(h),'body',22,0,'end');
+  }
+  s+=line(52,47,52,231,'ink',2)+line(52,231,320,231,'ink',2);
+  function curves(a,ref){
+   const end=Math.min(xMax,a.qMax**2),z=Math.min(xMax,yMax/a.k);
+   return line(52,y(a.pMax),x(end),y(a.pMax*(1-end/a.qMax**2)),ref?'dim':'info',ref?2:3.5,ref?'3 5':'')
+     +line(52,231,x(z),y(a.k*z),ref?'dim':'warn',ref?2:3.5,ref?'3 5':'12 4');
+  }
+  if(nominal)s+=curves(pqBase,true);
+  s+=curves(m,false)+line(cx,cy,cx,231,'ink',1.7,'4 4')+line(52,cy,cx,cy,'ink',1.7,'4 4')
+    +dot(cx,cy,6.6,'s1','ink',2.8,'data-point="pq" data-q2="'+m.q2+'" data-pressure="'+m.p+'"')+dot(cx,cy,3,'ink');
+  return s;
+ },false,code(13));
+}
+function pqLegend(nominal){
+ return key('Машина',line(1,4,25,16,'info',3))+key('Форма',line(1,16,25,4,'warn',3,'9 3'))
+  +key('Рабочая точка',dot(13,10,7,'s1','ink',2)+dot(13,10,3,'ink'))
+  +key('Выбранный диапазон',rect(3,3,20,14,'wash','accent',1.5)+path('M4 13L13 4M10 16L22 4','warn',1.5))
+  +(nominal?key('Номинал',line(1,10,25,10,'dim',2,'3 4')):'');
+}
+function pqVerdict(m,mode){
+ const band=m[mode],{xMax}=pqScale();
+ const lower=m.speed[0]===m.time[0]?'обоих условий':m.speed[0]>m.time[0]?'скорости':'времени';
+ const upper=m.speed[1]===m.time[1]?'обоих условий':m.speed[1]<m.time[1]?'скорости':'времени';
+ let head=m.both[0]>m.both[1]?'Общего окна нет':m.inWindow?'Расход попадает в окно процесса':'Расход вне окна процесса';
+ let body=m.both[0]>m.both[1]?'Диапазоны расхода по скорости и времени не пересекаются.':
+  lower===upper?'Обе границы окна зависят от '+lower+'.':
+  'Нижняя граница зависит от '+lower+', верхняя — от '+upper+'.';
+ if(m.both[0]===m.both[1])body='Оба условия выполняются только при одном расходе, без запаса по Q.';
+ if(!m.speedOK)body+=' Скорость '+(m.vg<25?'ниже 25':'выше 60')+' м/с.';
+ if(!m.timeOK)body+=' Время '+(m.t<20?'меньше 20':'больше 100')+' мс.';
+ if(band[0]<=band[1]&&band[1]**2>xMax)body+=band[0]**2>xMax?' Выбранный диапазон целиком правее графика.':'Правая граница за пределом графика.';
+ return say(head,body);
+}
+function pqChecks(m,mode,print=false){
+ const valueId=k=>print?'':' id="'+(k==='time'?'qT':k==='speed'?'qVg':'qCurrent')+'"';
+ const band=(k,name,v,ok)=>`<div class="iBound${mode===k?' chosen':''}"><span>${name}</span><b>${pqWindow(m[k])}</b><span${valueId(k)}>${v}</span><strong>${ok?'В пределах':'Вне границ'}</strong></div>`;
+ return band('speed','Скорость · 25–60 м/с',fmt(m.vg,2)+' м/с',m.speedOK)
+   +band('time','Время · 20–100 мс',fmt(m.t,2)+' мс',m.timeOK)
+   +band('both','Общее окно',fmt(m.q,3)+' л/с',m.inWindow);
+}
+function pqTable(m){
+ return table('Расчёт без промежуточного округления',['Величина','Значение','Единица'],[
+  ['Расход Q',fmt(m.q,4),'л/с'],['Квадрат расхода Q²',fmt(m.q2,4),'(л/с)²'],['Давление P',fmt(m.p,3),'МПа'],
+  ['Скорость vг',fmt(m.vg,3),'м/с'],['Время заполнения',fmt(m.t,3),'мс'],
+  ['Предел P₀ при Q = 0',fmt(m.pMax,3),'МПа'],['Расход Q₀ при P = 0',fmt(m.qMax,3),'л/с'],
+  ['Сопротивление k',fmt(m.k,6),'МПа/(л/с)²']]);
+}
+const pqSource='Модуль 11, учебная калибровка. Площадь поршня S = πD²/4, мм². Пределы машины P₀ = 502 700 × (A/100) / S и Q₀ = 8S/1000. Здесь A — доля давления аккумулятора в процентах. Для формы k = 0,1856 × (500/Aг)². Пересечение прямых P = P₀(1 − Q²/Q₀²) и P = kQ² даёт Q² = P₀/(k + P₀/Q₀²). Скорость vг = 1000Q/Aг, время t = V/Q. Границы окна включены. Отдельно проверяются пределы подпрессовки и доля P/P₀. Для реальной машины нужны паспортные характеристики.';
+function pqBody(inside){
+ const presets=[['80|500|100','Номинал'],['80|280|100','Узкие питатели'],['80|850|100','Крупные питатели'],['64|500|100','Малая камера'],['80|500|72','Слабый аккумулятор']];
+ return `<p class="iQuestion">При каком расходе машина и форма работают совместно? Проверьте скорость и время заполнения.</p>
+ <div class="iLive">
+ ${calcFields()}
+ <div class="iPresets" role="group" aria-label="Примеры без изменения объёма">${presets.map(([v,t])=>`<button type="button" data-preset="${v}">${t}</button>`).join('')}</div>
+ <div class="iPresets"><button type="button" id="qTake">Взять объём из M5</button><button type="button" data-restore>Сбросить параметры</button></div>
+ <div class="iProblem" id="qError" role="alert" hidden></div>
+ <div class="iNumbers">${metric('qQ','Расход Q','л/с')+metric('qQ2','Q²','(л/с)²')+metric('qP','Давление P','МПа')}</div>
+ <div class="iCompare"><div class="iPlot" id="qChart">${inside}<div class="iLegend"></div></div>
+ <div class="iLimits"><b>Подсветить диапазон расхода</b>${seg('range',pqModes,'both','Отображение на оси Q²')}
+ <div id="qVerdicts"></div><label class="iToggle"><input type="checkbox" id="qNominal">Наложить линии номинала</label></div></div>
+ <div class="iSummary" role="status" aria-atomic="true"></div>
+ <div class="iReserve"></div></div>
+ <details><summary>Расчёт и границы модели</summary><p>${pqSource}</p><div class="iValues"></div></details><div class="iPrint"></div>`;
+}
+function drawPQ(root,m,mode,nominal){
+ const el=s=>root.querySelector(s);
+ const valid=m.ok;
+ showProblem(root,m,'qError');
+ for(const [id,value] of [['qQ',m.q],['qQ2',m.q2],['qP',m.p]])el('#'+id).textContent=valid?fmt(value,id==='qQ'?3:2):'—';
+ el('.iArt').innerHTML=pqPlot(m,mode,nominal);
+ el('.iLegend').innerHTML=valid?pqLegend(nominal):'';
+ el('#qVerdicts').innerHTML=valid?pqChecks(m,mode):'';
+ el('.iSummary').innerHTML=valid?pqVerdict(m,mode):'';
+ el('.iReserve').innerHTML=valid?`<span>При Q = 0 <b id="qPm">${fmt(m.pMax,2)} МПа</b> · ${m.pressureOK?'в пределах':'вне'} 40–120 МПа</span><span>Доля P/P₀ <b>${fmt(m.load*100,2)} %</b> · ${m.load<=.85?'есть запас':'на пределе, выше 85 %'}</span>`:'';
+ el('.iValues').innerHTML=valid?pqTable(m):'';
+}
+function printCalc(frame){
+ const m=pqModel(readCalc(frame)),mode=frame.querySelector('[data-choice="range"][aria-pressed=true]').dataset.option;
+ const nominal=frame.querySelector('#qNominal').checked;
+ return m.ok?`<p>D = ${m.qD} мм · Aг = ${m.qG} мм² · A = ${m.qA} % · V = ${fmt(m.qV,3)} см³</p>
+  <div class="iCompare">${pqPlot(m,mode,nominal)}<div>${pqChecks(m,mode,true)}<p>Выбрано — ${pqModes.find(a=>a[0]===mode)[1]}</p></div></div>
+  <div class="iLegend">${pqLegend(nominal)}</div>${pqVerdict(m,mode)}<p>${[...frame.querySelectorAll('.iReserve span')].map(e=>esc(e.textContent)).join(' · ')}</p>${pqTable(m)}<p>${pqSource}</p>`:problemText(m);
+}
+
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
@@ -1221,6 +1508,9 @@ function block(b){
  const inside='<div class="iView" tabindex="0" role="region" aria-label="Рисунок '+n+'. Прокрутка стрелками">'+
    '<div class="iArt"'+(name?'':' role="img" aria-labelledby="'+local+'-caption"')+'>'+drawing+'</div></div>';
  const head='<div class="iBar"><strong>'+title+'</strong>'+scale+'</div>';
+ // Расчёт и иллюстрация имеют один набор полей. WID остаётся в указателе поиска.
+ if(n===13)return '<div class="blk figwrap iFrame iNew iCalc" data-fig="'+n+'" data-ill="'+k+'" data-widget="pq2" role="group" aria-label="'+title+'">'+
+   head+'<div class="w-body">'+pqBody(inside)+'</div><div class="figcap"><b>'+label(n)+'.</b> '+cap+'</div></div>';
  return '<div class="blk figwrap iFrame'+(scene?' iNew iProcess':name?' iNew':'')+'" data-fig="'+n+'" data-ill="'+k+'" role="group" aria-label="'+title+'">'+
    head+(scene?sceneBody(n,inside,local):active?'<p class="iQuestion">'+note+'</p><div class="iLive"><div class="iBoard">'+inside+
    '<div class="iLegend"></div><div class="iPlayer"></div><div class="iSummary" id="'+local+'-desc"></div></div>'+
@@ -1302,6 +1592,10 @@ function configure(){
  root.addEventListener('input',({target:el})=>{if(el.dataset.ui==='seek')setTime(el.value/1000)});
 }
 function preparePrint(){
+ for(const frame of document.querySelectorAll('.iCalc')){
+   frame.querySelector('.iPrint').innerHTML=printCalc(frame);
+   frame.classList.add('has-print');
+ }
  stopScene();
  for(const frame of document.querySelectorAll('.iProcess')){
    frame.querySelector('.iPrint').innerHTML=printScene(+frame.dataset.fig);
@@ -1362,7 +1656,7 @@ function mount(main){
    watch.observe(board);
  }
 }
-return {block,mount,stage,warmChart,warmSeries,airFrame,hpDraw,
+return {connectCalc,pqModel,pqBase,pqPlot,pqScale,drawPQ,block,mount,stage,warmChart,warmSeries,airFrame,hpDraw,
  sceneFrame,sceneRow,printScene,feedState,injection};
 })();
 
@@ -2149,77 +2443,7 @@ b+=T(442,421,"Пример (модуль 10):","tA ts");
 b+=T(442,436,"1200 см² × 70 МПа × 1,15 ≈ 985 тс","tI ts");
 b+=T(442,450,"машина 900 тс → облой · нужна ≥ 1000 тс","tW ts");
 return S(720,498,b);},
-13:()=>{let b=`<defs>`+
-`<linearGradient id="f11-win" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--ok)" stop-opacity=".18"/><stop offset="100%" stop-color="var(--ok)" stop-opacity=".07"/></linearGradient>`+
-`</defs>`;
-b+=T(360,19,"P–Q²-анализ системы «машина — форма» (калибровка примера модуля 11)","tI tb","middle");
-// Строго линейные оси: Q² = 0..1600 -> x = 74..650 (0.36 px/(л/с)²), P = 0..120 МПа -> y = 246..42 (1.70 px/МПа)
-const X=q2=>74+q2*0.36, Y=p=>246-p*1.70;
-// === 4-СТОРОННЕЕ РАБОЧЕЕ ОКНО ПРОЦЕССА (NADCA) ===
-// Q² = 264..733 (tзап 24..40 мс при V=650 см³), P = 42..92 МПа (vг ≈ 30..52 м/с)
-b+=RC(X(264),Y(92),X(733)-X(264),Y(42)-Y(92),"fN",'fill="url(#f11-win)" stroke="var(--ok)" stroke-width="1.3" stroke-dasharray="5 3"',2);
-// Зона предела машины (>85% от Pmax = 85 МПа) — тонкая пометка сверху
-b+=L(X(264),Y(92),X(264),246,"gd","3 4")+L(X(733),Y(92),X(733),246,"gd","3 4");
-b+=T(X(733)-6,Y(92)+13,"рабочее окно","tG ts","end");
-b+=T(X(264)+4,240,"tзап.max","tG ts")+T(X(733)-4,240,"tзап.min","tG ts","end");
-b+=T(X(733)+6,Y(92)+4,"vг.max (эрозия)","tD ts")+T(X(733)+6,Y(42)+3,"vг.min (спай)","tD ts");
-// === СЕТКА И ЛИНЕЙНЫЕ ОСИ ===
-[20,40,60,80,100,120].forEach(p=>{
-b+=L(74,Y(p),650,Y(p),"ln","3 6")+L(69,Y(p),74,Y(p),"ln")+T(65,Y(p)+3.5,String(p),"tD ts","end");
-});
-b+=T(65,249.5,"0","tD ts","end")+T(68,34,"P, МПа","tI ts","end");
-[[0,"0"],[400,"20"],[800,"28,3"],[1200,"34,6"],[1600,"40"]].forEach(([q2,q])=>{
-if(q2>0)b+=L(X(q2),42,X(q2),246,"ln","3 6");
-b+=L(X(q2),246,X(q2),251,"ln")+T(X(q2),262,String(q2),"tD ts",q2===1600?"end":"middle");
-b+=T(X(q2),275,q,"tC ts",q2===1600?"end":"middle");
-});
-b+=L(74,42,74,246,"ln")+L(74,246,650,246,"ln");
-b+=T(64,262,"Q²:","tD ts","end")+T(64,275,"Q:","tC ts","end");
-b+=T(362,290,"квадрат расхода Q², (л/с)²  ·  нижняя строка: расход Q, л/с →","tD ts","middle");
-// === ХАРАКТЕРИСТИКИ МАШИНЫ (Прямые на оси Q²: Pmax=100, Qmax²=1617 -> при Q²=1600 P=1.05) ===
-b+=PP(`M${X(0)},${Y(100)} L${X(1600)},${Y(1.05)}`,"ac",2.8);
-// Слабый ПГА (72% -> Pmax=72 МПа, Qmax²=1617 -> при Q²=1600 P=0.76)
-b+=PP(`M${X(0)},${Y(72)} L${X(1600)},${Y(0.76)}`,"wn",2,"6 4");
-b+=CC(X(0),Y(100),3.5,"fA")+T(80,Y(100)-10,"Pmax = 100","tA ts");
-b+=CC(X(0),Y(72),3.2,"fW")+T(80,Y(72)+23,"слабый ПГА (72 %)","tW ts");
-b+=T(520,192,"машина (100 %)","tA ts");
-// === ХАРАКТЕРИСТИКИ ФОРМЫ (Прямые лучи P = k·Q² из начала координат!) ===
-// 1) Малые питатели Aг=280 мм² (k=0.5918 -> при P=120 Q²=202.8; пересечение с ном. машиной: Q²=153, P=90.5)
-b+=PP(`M${X(0)},${Y(0)} L${X(202.8)},${Y(120)}`,"bd",2,"4 4");
-b+=T(X(202.8)+6,53,"Aг = 280 мм² (круче)","tB ts");
-// 2) Номинальные питатели Aг=500 мм² (k=0.1856 -> при P=120 Q²=646.6; пересечение O: Q²=404, P=75.0)
-b+=PP(`M${X(0)},${Y(0)} L${X(646.6)},${Y(120)}`,"cy",2.6);
-b+=T(X(646.6)+6,53,"Aг = 500 мм² (номинал)","tC ts");
-// 3) Крупные питатели Aг=850 мм² (k=0.0642 -> при Q²=1600 P=102.7; пересечение B: Q²=793, P=50.9)
-b+=PP(`M${X(0)},${Y(0)} L${X(1600)},${Y(102.7)}`,"bl",2,"7 4");
-b+=T(644,Y(102.7)-7,"Aг = 850 мм² (положе)","tD ts","end");
-// === ПРОЕКЦИИ И РАБОЧИЕ ТОЧКИ ===
-// Проекции номинальной точки O (Q²=404, P=75.0)
-b+=L(74,Y(75),X(404),Y(75),"gd","2 3")+L(X(404),Y(75),X(404),246,"gd","2 3");
-// Точки пересечения: A (малые), O (номинал), O' (слабый ПГА: Q²=313, P=58.1), B (крупные)
-b+=CC(X(153),Y(90.5),4.5,"fD")+CC(X(793),Y(50.9),4.5,"fB");
-b+=CC(X(313),Y(58.1),4,"fW")+L(X(404)-4,Y(75)+5,X(313)+5,Y(58.1)-5,"wn");
-b+=CC(X(404),Y(75),5.5,"fG")+CC(X(404),Y(75),10,"fN",'stroke="var(--ok)" stroke-width="1.4"');
-// Выноска номинальной рабочей точки (чистая карточка справа-сверху)
-b+=L(X(404)+8,Y(75)-4,424,104,"gd");
-b+=RC(424,78,218,52,"fS2",'stroke="var(--ok)" stroke-width="1.3"',7);
-b+=T(533,94,"Рабочая точка O (в окне)","tG ts","middle")+T(533,108,"Q = 20,1 л/с (Q² = 404) · P = 75 МПа","tI ts","middle")+T(533,122,"vг = 40,2 м/с · tзап ≈ 32 мс","tD ts","middle");
-// Выноска точки B (крупные питатели) — в чистую нижнюю область ниже пунктира ПГА
-b+=L(X(793)+2,Y(50.9)+6,396,216,"bl")+T(396,229,"крупные: vг ↓ (33 м/с), спай","tD ts");
-// === НИЖНЯЯ ЛЕГЕНДА И 3 КАРТОЧКИ ВЫВОДОВ ===
-b+=L(22,304,698,304,"ln");
-b+=L(28,318,48,318,"ac")+T(54,321,"машина (100 %)","tD ts");
-b+=L(156,318,176,318,"wn","5 3")+T(182,321,"слабый ПГА","tD ts");
-b+=L(266,318,286,318,"cy")+T(292,321,"форма (номинал)","tD ts");
-b+=RC(404,313,13,9,"fG",'opacity=".25" stroke="var(--ok)" stroke-width="1"',2)+T(422,321,"рабочее окно (границы tзап и vг)","tD ts");
-// 3 диагностические карточки
-b+=RC(22,334,216,96,"fS2",'stroke="var(--bad)" stroke-width="1.1"',8);
-b+=T(130,352,"Малые питатели (Aг ↓)","tB ts","middle")+T(34,370,"• луч круче → P к пределу Pmax","tD ts")+T(34,386,"• расход Q ↓ → tзап растёт","tD ts")+T(34,402,"• риск недолива и эрозии","tD ts")+T(34,418,"→ расширить питатели","tB ts");
-b+=RC(252,334,216,96,"fS2",'stroke="var(--ok)" stroke-width="1.3"',8);
-b+=T(360,352,"Точка в окне (Aг = 500 мм²)","tG ts","middle")+T(264,370,"• Q = 20,1 л/с · vг = 40,2 м/с","tD ts")+T(264,386,"• P = 75 МПа (есть запас до Pmax)","tD ts")+T(264,402,"• стабильная повторяемость","tD ts")+T(264,418,"→ оптимум системы «M–Ф»","tG ts");
-b+=RC(482,334,216,96,"fS2",'stroke="var(--warn)" stroke-width="1.1"',8);
-b+=T(590,352,"Крупные (Aг ↑) или слабый ПГА","tW ts","middle")+T(494,370,"• луч положе или линия ниже","tD ts")+T(494,386,"• скорость в питателе vг ↓","tD ts")+T(494,402,"• слабый ПГА сдвигает O → O'","tD ts")+T(494,418,"→ риск спаев и неслитин","tW ts");
-return S(720,440,b);},
+13:()=>ILL.pqPlot(ILL.pqBase),
 14:()=>{let b=`<defs>`+
 `<pattern id="f12-ht" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--line2)" stroke-width="1" opacity=".38"/></pattern>`+
 `<linearGradient id="f12-melt" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff5c0" stop-opacity=".52"/><stop offset="45%" stop-color="#ffa828" stop-opacity=".44"/><stop offset="100%" stop-color="var(--acc2)" stop-opacity=".38"/></linearGradient>`+
@@ -4292,7 +4516,7 @@ const PARTS=[
         blocks: [
           FIG(
             13,
-            "P–Q²-анализ системы «машина — форма»: в координатах P–Q² обе характеристики прямолинейны. Зелёная зона — рабочее окно процесса (ограничено допустимым временем заполнения tзап и скоростью в питателе vг); номинальная рабочая точка лежит внутри окна. Слишком малые питатели смещают точку к пределу машины, крупные — снижают скорость; просадка ПГА опускает линию машины."
+            "Линии машины и формы пересекаются в рабочей точке. По горизонтали отложен квадрат расхода. Выбранный диапазон выделен штриховкой. Изменение объёма сдвигает границы по времени, сохраняя рабочую точку."
           ),
           FRM(
             [
@@ -7293,49 +7517,26 @@ setOut(root,"kFr",fmt(fr,0),"тс");setOut(root,"kFz",fmt(fz,0),"тс");
 if(M>0){const ok=M>=fz;$("#kB",root).innerHTML=ok?`<span class="badge b-good">достаточно · запас ${fmt((M/fz-1)*100,0)} %</span>`:`<span class="badge b-bad">недостаточно · нужен следующий типоразмер</span>`;}else{$("#kB",root).innerHTML="—";}};
 $$("input",root).forEach(i=>i.addEventListener("input",calc));calc();},
 pq2(root){
-root.innerHTML=`<div class="w-grid">
-<div class="field"><label>Диаметр камеры D · <span class="unit" id="qDv">80 мм</span></label><input type="range" id="qD" min="60" max="110" step="1" value="${sv("qD",80)}"></div>
-<div class="field"><label>Площадь питателей Aг · <span class="unit" id="qGv">500 мм²</span></label><input type="range" id="qG" min="250" max="900" step="10" value="${sv("qG",500)}"></div>
-<div class="field"><label>Аккумулятор (располагаемое давление) · <span class="unit" id="qAv">100 %</span></label><input type="range" id="qA" min="60" max="100" step="1" value="${sv("qA",100)}"></div><div class="field"><label>Объём через питатели V · <span class="unit">см³</span></label><input type="number" id="qV" step="10" min="50" max="5000" value="${sv("qV",650)}"></div></div>
-<div class="w-actions"><button class="mini-btn" data-preset="80|500|100">Номинал</button><button class="mini-btn" data-preset="80|280|100">Узкие питатели</button><button class="mini-btn" data-preset="80|850|100">Крупные питатели</button><button class="mini-btn" data-preset="64|500|100">Малая камера</button><button class="mini-btn" data-preset="80|500|72">Слабый аккумулятор</button></div>
-<div class="w-actions"><button class="mini-btn" id="qTake">← взять Vм из калькулятора дозы (модуль 5)</button></div>
-<div id="qChart" style="margin-top:14px"></div>
-<div class="legend"><span><i style="background:var(--acc)"></i>характеристика машины</span><span><i style="background:var(--cyan)"></i>характеристика формы</span><span><i style="background:var(--ok);opacity:.7"></i>окно процесса (vг и tзап)</span><span><i style="background:var(--dim);opacity:.6"></i>номинал (пунктир)</span></div>
-<div class="w-outs">${out("qQ","Расход Q","л/с")}${out("qP","Давление в рабочей точке","МПа")}${out("qVg","Скорость в питателе vг","м/с")}${out("qT","Заполнение (V = 650 см³)","мс")}${out("qPm","Предельное pм при Q→0","МПа")}</div>
-<div class="w-actions" id="qVerdicts"></div>
-<div class="w-note">Учебная модель в координатах P–Q²: линия формы P = k·Q² (k ∝ 1/Aг²), линия машины прямая на оси Q² — располагаемое давление падает пропорционально Q² из-за потерь в гидротракте. Калибровка: усилие цилиндра 502,7 кН, vп.max = 8 м/с; при D = 80 мм и Aг = 500 мм² номинал даёт Q = 20,1 л/с, vп = 4,0 м/с, vг = 40,2 м/с, P = 75 МПа — как в примере модуля 11. Давление в рабочей точке — это давление заполнения; предельное pм.max при Q→0 оценивает способность машины к подпрессовке (окно 40–120 МПа). Объём через питатели задаётся полем выше (по умолчанию 650 см³). Реальные характеристики берут из руководства машины.</div>`;
-const F=502.7e3,VMAX=8,K0=0.1856,G0=500;
-const draw=()=>{const D=parseFloat($("#qD",root).value),G=parseFloat($("#qG",root).value),A=parseFloat($("#qA",root).value),V=parseFloat($("#qV",root).value)||650;Object.assign(WS,{qD:D,qG:G,qA:A,qV:V});
-$("#qDv",root).textContent=D+" мм";$("#qGv",root).textContent=G+" мм²";$("#qAv",root).textContent=A+" %";
-const Ap=Math.PI*D*D/4,Pmax=F/Ap*A/100,Qmax=Ap*VMAX/1000,k=K0*Math.pow(G0/G,2),q2=Pmax/(k+Pmax/(Qmax*Qmax));
-const Q=Math.sqrt(q2),P=k*q2,vg=Q*1000/G,t=V/Q;
-const xMax=Math.max(1600,Qmax*Qmax,200/k),X=q2v=>70+q2v/xMax*590,Y=p=>235-p/200*195;
-const nP=F/(Math.PI*80*80/4),nQ2=Math.pow(Math.PI*80*80/4*VMAX/1000,2);
-let b="";
-const qLo=Math.max(25*G/1000,V/100),qHi=Math.min(60*G/1000,V/20);
-if(qHi>qLo){const q2Lo=Math.min(xMax,qLo*qLo),q2Hi=Math.min(xMax,qHi*qHi);if(q2Hi>q2Lo){const wx=X(q2Lo),ww=X(q2Hi)-wx;b+=RC(wx,36,ww,199,"fG",'opacity=".10"',0)+L(wx,36,wx,235,"gd","4 4")+L(wx+ww,36,wx+ww,235,"gd","4 4");if(ww>=84)b+=T(wx+ww/2,49,"окно процесса","tG ts","middle");}}
-b+=L(70,235,668,235)+L(70,235,70,32);
-b+=T(370,268,"Q², (л/с)² →","tD","middle")+T(70,20,"P, МПа","tD","middle");
-[0.25,0.5,0.75,1].forEach(f=>b+=T(X(xMax*f),250,String(Math.round(xMax*f/100)*100),"tD","middle"));
-[50,100,150,200].forEach(p=>b+=T(62,Y(p)+4,String(p),"tD","end"));
-b+=PP(`M${X(0)},${Y(nP)} L${X(nQ2)},${Y(0)}`,"ln",1.6,"5 5");
-b+=PP(`M${X(0)},${Y(0)} L${X(200/K0)},${Y(200)}`,"ln",1.6,"5 5");
-b+=PP(`M${X(0)},${Y(Pmax)} L${X(Qmax*Qmax)},${Y(0)}`,"ac",3);
-b+=PP(`M${X(0)},${Y(0)} L${X(200/k)},${Y(200)}`,"cy",2.8);
-b+=L(X(q2),Y(P),X(q2),235,"ln","3 4")+L(70,Y(P),X(q2),Y(P),"ln","3 4");
-b+=CC(X(q2),Y(P),6,"fA")+CC(X(q2),Y(P),11,"fN",'stroke="var(--acc)" stroke-width="1.4"');
-const ptX=Math.max(122,Math.min(608,X(q2))),ptY=Y(P)>76?Y(P)-19:Y(P)+26;
-b+=RC(ptX-48,ptY-11,96,15,"fS2",'opacity=".92"',4)+T(ptX,ptY,"рабочая точка","tI ts","middle");
-$("#qChart",root).innerHTML=S(720,278,b);
-setOut(root,"qQ",fmt(Q,1),"л/с");setOut(root,"qP",fmt(P,1),"МПа");setOut(root,"qVg",fmt(vg,1),"м/с");setOut(root,"qT",fmt(t,0),"мс");setOut(root,"qPm",fmt(Pmax,0),"МПа");
-const qTl=$("#qT",root)?.parentElement?.querySelector(".l");if(qTl)qTl.textContent=`Заполнение (V = ${Math.round(V)} см³)`;
-const chip=(ok,txt)=>`<span class="badge ${ok?"b-good":"b-warn"}">${txt}</span>`;
-const reserve=Pmax>0?P/Pmax:1;
-$("#qVerdicts",root).innerHTML=chip(vg>=25&&vg<=60,`vг ${fmt(vg,0)} м/с · окно 25–60`)+chip(Pmax>=40&&Pmax<=120,`pм.max для подпрессовки ${fmt(Pmax,0)} МПа · окно 40–120`)+chip(t>=20&&t<=100,`t ${fmt(t,0)} мс · окно 20–100`)+chip(reserve<=0.85,`рабочая точка ${fmt(reserve*100,0)}% от предела машины · ${reserve<=0.85?"запас есть":"на пределе!"}`);};
-$$("input",root).forEach(i=>i.addEventListener("input",draw));
-$$("[data-preset]",root).forEach(btn=>btn.addEventListener("click",()=>{const[d,g,a]=btn.dataset.preset.split("|");$("#qD",root).value=d;$("#qG",root).value=g;$("#qA",root).value=a;draw();}));
-$("#qTake",root).addEventListener("click",e=>{if(WS.doseV){$("#qV",root).value=Math.round(WS.doseV);draw();flashBtn(e.currentTarget,`✓ подставлено ${Math.round(WS.doseV)} см³`);}else flashBtn(e.currentTarget,"Сначала рассчитайте дозу в модуле 5");});
-draw();},
+ // Поле V задаёт только время заполнения. Смена примера не изменяет введённый объём.
+ const option=()=>root.querySelector('[data-choice="range"][aria-pressed=true]').dataset.option;
+ const assign=ILL.connectCalc(root,WS,ILL.pqModel,m=>{
+  ILL.drawPQ(root,m,option(),$("#qNominal",root).checked);
+  root.dispatchEvent(new Event("pqchange"));
+ });
+ root.addEventListener("pqexample",()=>assign(WS));
+ $$("[data-preset]",root).forEach(btn=>btn.addEventListener("click",()=>{
+  const [qD,qG,qA]=btn.dataset.preset.split("|");
+  assign({qD,qG,qA});
+ }));
+ $("#qTake",root).addEventListener("click",ev=>{
+  if(!(Number.isFinite(WS.doseV)&&WS.doseV>0)){
+   flashBtn(ev.currentTarget,"Сначала рассчитайте дозу в M5");
+   return;
+  }
+  assign({qV:Math.round(WS.doseV)});
+  flashBtn(ev.currentTarget,"Объём перенесён из M5");
+ });
+},
 curves(root){
 root.innerHTML=`<div class="tabs" role="tablist" id="cvTabs"></div><div class="w-split"><div class="w-panel"><div id="cvChart"></div>
 <div class="legend"><span><i style="background:var(--acc)"></i>скорость поршня</span><span><i style="background:var(--cyan)"></i>давление</span><span><i style="background:var(--magenta)"></i>абс. давление у формы (ниже — лучше)</span></div></div>
@@ -7513,11 +7714,8 @@ const vkr=(WS.cD>0&&kv!==null&&kv<100)?3.63*Math.sqrt(WS.cD/1000)*(1-kv/100):nul
 const ventA=(WS.ventsV>0&&WS.ventsT>0&&WS.ventsOut>0)?0.5*WS.ventsV/(WS.ventsT*WS.ventsOut*100):null;
 const clampP=WS.kP||WS.ssP;
 const fz=(WS.kA>0&&WS.kP>0&&WS.kK>=1)?WS.kP*1e6*WS.kA*1e-4/9806.65*WS.kK:null;
-let pqStr=null;
-if(WS.qD>0&&WS.qG>0&&WS.qA>0){
-const Ap=Math.PI*WS.qD*WS.qD/4,Pmax=502.7e3/Ap*WS.qA/100,Qmax=Ap*8/1000,k=0.1856*Math.pow(500/WS.qG,2),q2=Pmax/(k+Pmax/(Qmax*Qmax)),Q=Math.sqrt(q2),vg=Q*1000/WS.qG,t=(WS.qV||650)/Q;
-pqStr=`${fmt(vg,1)} м/с · ${fmt(t,0)} мс`;
-}
+const point=ILL.pqModel(WS);
+const pqStr=point.ok?fmt(point.vg,1)+" м/с · "+fmt(point.t,0)+" мс":null;
 let oeeStr=null;
 if(WS.oeeT>0&&WS.oeeTnom>0&&WS.oeeAvail>0&&WS.oeeQual>0){
 const oee=(WS.oeeAvail/100)*(WS.oeeTnom/WS.oeeT)*(WS.oeeQual/100)*100;
@@ -7542,9 +7740,15 @@ root.innerHTML=`<div class="w-panel"><h4>Сводка расчёта режим�
 <div class="w-panel" style="margin-top:10px"><h4>Текст сводки</h4><div id="agText" style="white-space:pre-wrap;font:600 12px var(--mono);color:var(--body)"></div></div>
 <div class="w-note" id="agNote">Значения берутся из калькуляторов других модулей по текущему состоянию виджетов (включая сохранённые между посещениями). Объём дозы — результат модуля 5; заполнение и критическая скорость — по объёму, введённому или перенесённому в модуль 6. Нажмите «Заполнить сквозным примером» или «Пример: 2-местная форма секции 500 мм», чтобы подставить расчётный кейс во все связанные калькуляторы.</div>`;
 function render(){$("#agRows",root).innerHTML=data().map(r=>`<div class="row"><span class="k">${r[0]}</span><span class="val">${r[1]!==null?r[1]+(r[2]?` <small>${r[2]}</small>`:""):`— (не рассчитано) · ${link(r[3],r[4],r[5])}`}</span></div>`).join("");$("#agText",root).textContent=plain();}
+const pqRoot=document.querySelector('[data-widget="pq2"] .w-body');
+pqRoot?.addEventListener("pqchange",render);
+function showExample(){
+ if(pqRoot)pqRoot.dispatchEvent(new Event("pqexample"));
+ else render();
+}
 $("#agRefresh",root).addEventListener("click",render);
-$("#agSample",root).addEventListener("click",()=>{Object.assign(WS,{rA:2.66,rV:2.58,dM:2.04,dR:2.4,doseV:850,cD:80,cL:300,cV:850,ventsV:750,ventsT:0.04,ventsOut:270,ventsD:0.13,kA:1200,kP:70,kK:1.15,kM:1100,qD:80,qG:470,qA:100,qV:750,oeeT:32,oeeTnom:28,oeeAvail:85,oeeQual:94,oeeMpart:1.25,oeeMdose:2.04});saveWS();render();$("#agNote",root).textContent="Подставлены значения сквозного примера модуля 16 (доза 850 см³, камера Ø80×300, Aг = 470 мм², запирание ≈ 985 тс, венты ≈ 0,35 см²).";});
-$("#agRadSample",root).addEventListener("click",()=>{Object.assign(WS,{rA:2.67,rV:2.60,dM:4.4,dR:2.4,doseV:1833,cD:100,cL:420,cV:1833,ventsV:1550,ventsT:0.045,ventsOut:270,ventsD:0.13,kA:840,kP:70,kK:1.15,kM:800,qD:100,qG:760,qA:100,qV:1550,oeeT:34,oeeTnom:30,oeeAvail:86,oeeQual:95,oeeMpart:2.84,oeeMdose:4.4});saveWS();render();$("#agNote",root).textContent="Подставлен кейс 2-местной формы секции радиатора 500 мм (сплав АК12М2: доза 4,4 кг / 1833 см³, 2×1,42 = 2,84 кг отливки, камера Ø100×420, проекция 2×420 = 840 см² → запирание 690 тс, Yмет = 64,5 %).";});
+$("#agSample",root).addEventListener("click",()=>{Object.assign(WS,{rA:2.66,rV:2.58,dM:2.04,dR:2.4,doseV:850,cD:80,cL:300,cV:850,ventsV:750,ventsT:0.04,ventsOut:270,ventsD:0.13,kA:1200,kP:70,kK:1.15,kM:1100,qD:80,qG:470,qA:100,qV:750,oeeT:32,oeeTnom:28,oeeAvail:85,oeeQual:94,oeeMpart:1.25,oeeMdose:2.04});saveWS();showExample();$("#agNote",root).textContent="Подставлены значения сквозного примера модуля 16 (доза 850 см³, камера Ø80×300, Aг = 470 мм², запирание ≈ 985 тс, венты ≈ 0,35 см²).";});
+$("#agRadSample",root).addEventListener("click",()=>{Object.assign(WS,{rA:2.67,rV:2.60,dM:4.4,dR:2.4,doseV:1833,cD:100,cL:420,cV:1833,ventsV:1550,ventsT:0.045,ventsOut:270,ventsD:0.13,kA:840,kP:70,kK:1.15,kM:800,qD:100,qG:760,qA:100,qV:1550,oeeT:34,oeeTnom:30,oeeAvail:86,oeeQual:95,oeeMpart:2.84,oeeMdose:4.4});saveWS();showExample();$("#agNote",root).textContent="Подставлен кейс 2-местной формы секции радиатора 500 мм (сплав АК12М2: доза 4,4 кг / 1833 см³, 2×1,42 = 2,84 кг отливки, камера Ø100×420, проекция 2×420 = 840 см² → запирание 690 тс, Yмет = 64,5 %).";});
 $("#agCopy",root).addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#agText",root).textContent);$("#agNote",root).textContent="Сводка скопирована в буфер обмена.";}catch(e){$("#agNote",root).textContent="Браузер не дал доступ к буферу обмена — скопируйте текст сводки вручную.";}});
 render();},
 radiator(root){
@@ -8029,7 +8233,7 @@ case"steps":return`<div class="blk steps">${b.items.map(s=>`<div class="step"><d
 case"chips":return`<div class="blk chips">${b.items.map(i=>`<span class="chip">${i}</span>`).join("")}</div>`;
 case"prot":return`<div class="blk"><h3 class="sub" style="margin-top:0">${b.title}</h3><ol class="prot" style="margin-top:12px">${b.items.map(i=>`<li>${i}</li>`).join("")}</ol></div>`;
 case"chain":return`<div class="blk chain">${b.items.map((i,j)=>`<span class="ck">${i}</span>${j<b.items.length-1?'<span class="ar">→</span>':""}`).join("")}</div>`;
-case"w":return`<div class="blk widget" data-widget="${b.id}"><div class="w-head"><h3>${b.title}</h3><span class="w-tag">интерактив</span></div><div class="w-body"></div></div>`;
+case"w":if(b.id==="pq2")return "";return`<div class="blk widget" data-widget="${b.id}"><div class="w-head"><h3>${b.title}</h3><span class="w-tag">интерактив</span></div><div class="w-body"></div></div>`;
 }return"";}
 function controlHTML(id){const c=CONTROL[id];if(!c)return "";
 return `<div class="blk"><div class="ctrl-head"><h3 class="sub">Цели и контроль</h3><span class="ctrl-stat" data-ctrl-stat="${id}"></span></div><div class="rules" style="margin-top:12px"><h4>После изучения модуля вы сможете</h4><ul>${c.g.map(x=>`<li>${x}</li>`).join("")}</ul></div><ol class="prot" style="margin-top:14px">${c.q.map(([q,a],qi)=>`<li><div>${q}<details class="hint" data-ctrl-q="${id}:${qi}"><summary>ответ</summary><span>${a}</span></details></div></li>`).join("")}</ol></div>`;}

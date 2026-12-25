@@ -166,6 +166,52 @@ with sync_playwright() as pw:
     check("ILL-05.1 wide", process_steps, 1280, True)
 
 
+    def operating_point(page, light):
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p2-m11", "#qChart")
+        if page.evaluate("document.body.classList.contains('light')") != light:
+            page.locator("#themeBtn").click()
+        fig = page.locator('[data-ill="HP13"]')
+        marker = fig.locator("[data-point=pq]")
+        assert page.locator("[data-widget=pq2]").count() == 1
+        assert fig.locator(".iNumbers b").all_text_contents() == ["20,104", "404,16", "75,01"]
+        start = marker.get_attribute("cx")
+        fig.locator("#qV").fill("250")
+        assert marker.get_attribute("cx") == start
+        assert "одном расходе" in fig.locator(".iSummary").inner_text()
+        fig.locator("#qV").fill("50")
+        assert fig.locator("[data-band]").count() == 0
+        fig.locator("[data-option=time]").press("Space")
+        assert fig.locator('[data-band="time"]').count() == 1
+        fig.locator("#qV").fill("")
+        assert marker.count() == 0 and fig.locator("#qV").get_attribute("aria-invalid") == "true"
+        assert fig.locator("#qQ").inner_text() == "—"
+        assert "Скорость vг и время tзап (P–Q²): не рассчитано" in page.locator("#agText").inner_text()
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert fig.locator(".iPrint svg").count() == 0
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        reset = fig.locator("[data-restore]")
+        reset.press("Enter")
+        assert reset.evaluate("b=>b===document.activeElement")
+        assert fig.locator("#qV").input_value() == "650"
+        assert marker.get_attribute("cx") == start
+        fig.locator("[data-link=qG]").press("ArrowRight")
+        assert fig.locator("#qG").input_value() == "510" and marker.get_attribute("cx") != start
+        fig.locator("#qNominal").check()
+        page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+        assert fig.locator(".iPrint table").count() == 1
+        assert fig.locator("[id]").evaluate_all("els=>new Set(els.map(e=>e.id)).size===els.length")
+        page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        assert fig.locator(".iView").evaluate("v=>v.scrollWidth<=v.clientWidth+1")
+        page.locator("#agSample").press("Enter")
+        assert fig.locator("#qV").input_value() == "750" and fig.locator("#qG").input_value() == "470"
+        assert not errors, errors
+
+    check("ILL-05.3 HP13 narrow", operating_point, 320, False)
+    check("ILL-05.3 HP13 wide", operating_point, 1440, True)
+
+
     for light in [False, True]:
         for width in [360, 1280]:
             check("M25 keyboard + focus", checklist, width, light)
@@ -178,4 +224,4 @@ with sync_playwright() as pw:
 if failures:
     print("FAILURES:", failures)
     sys.exit(1)
-print("10/10 PASS")
+print("12/12 PASS")

@@ -168,7 +168,7 @@ ok(m15txt.includes('S-4A-1') && m15txt.includes('ISO 8062-3') && m15txt.includes
 const m12txt = JSON.stringify(PARTS[1].modules.find(m => m.id === 'm12').blocks);
 const r4txt = JSON.stringify(PARTS[3].modules.find(m => m.id === 'ref-sources').blocks);
 ok(m12txt.includes('heat checking') && m12txt.includes('60 000–200 000') && m12txt.includes('325–375') && r4txt.includes('Uddeholm') && r2txt.includes('OEE') && r2txt.includes('Yмет'), 'm12/R4/R2: ресурс и термоусталость, Uddeholm, формулы OEE/Yмет на месте');
-ok(m15txt.includes('DCTG 6–9') && m15txt.includes('±0,05 мм') && main.includes('labY') && main.includes('T(70,20,"P, МПа"') && main.includes('yldOk'), 'audit v4.1: DCTG 6–9 и Precision ±0,05 в m15; де-коллизия подписей doe, заголовки осей pq2, выборочная невалидность oee');
+ok(m15txt.includes('DCTG 6–9') && m15txt.includes('±0,05 мм') && main.includes('labY') && main.includes('yldOk'), 'audit v4.1: DCTG 6–9 и Precision ±0,05 в m15; де-коллизия подписей doe, выборочная невалидность oee');
 // shotsim: дефолт sw=30, v2=4,5; окно v1 согласовано с учебником (0,1–0,6)
 ok(main.includes('v1>=0.1&&v1<=0.6') && !main.includes('окно 0,2–0,6'), 'shotsim: окно v1 = 0,1–0,6 как в тексте');
 near('shotsim: t заполнения', 180 / 4.5, 40, 0.001);
@@ -294,6 +294,41 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
       "HP"+n+" · все кадры, уникальные ID и доступные разрезы");
     check(print.includes('<table>') && print.split('<tr>').length===count+2 &&
       print.includes('iSheet') && !print.includes('<button'), "HP"+n+" · печать фаз и исходных данных");
+  }
+
+  // ILL-05.3. Сравнение с независимым пересечением по расходу методом бисекции.
+  const base={qD:80,qG:500,qA:100,qV:650};
+  const calc=(v={})=>ill.pqModel({...base,...v});
+  const plot=ill.pqPlot(calc());
+  check(plot.includes(">P, МПа</text>") && plot.includes(">Q², (л/с)²</text>"), "HP13 · подписи осей P и Q²");
+  check(plot.includes('data-band="both"') && calc().both.join() === '12.5,30', "HP13 · номинальное окно по расходу");
+  for (const [d,g,a] of [[80,500,100],[80,280,100],[80,850,100],[64,500,100],[80,500,72],[110,900,60],[60,250,100]]) {
+    const m=calc({qD:d,qG:g,qA:a});
+    const area=Math.PI*(d/2)**2;
+    const machine=q=>5027*a/area*(1-(1000*q/(8*area))**2);
+    const die=q=>46400*(q/g)**2;
+    let low=0,high=area*.008;
+    for(let i=0;i<60;i++){
+      const mid=(low+high)/2;
+      if(machine(mid)>die(mid))low=mid;else high=mid;
+    }
+    const label="HP13 · "+[d,g,a].join("/");
+    check(Math.abs(m.q-low)<1e-8 && Math.abs(m.q2-low**2)<1e-7 &&
+      Math.abs(m.p-die(low))<1e-8 && Math.abs(m.t-650/low)<1e-8 && Math.abs(m.vg-1000*low/g)<1e-8,label+" · пересечение и единицы");
+    const svg=ill.pqPlot(m,"both",true),scale=ill.pqScale(m);
+    const point=svg.match(/<circle cx="([^"]+)" cy="([^"]+)" [^>]+data-point="pq"/);
+    check(point && Math.abs(Number(point[1])-scale.x(low**2))<.006 &&
+      Math.abs(Number(point[2])-scale.y(machine(low)))<.006 &&
+      Math.abs(scale.x(4*low**2)-scale.x(0)-4*(scale.x(low**2)-scale.x(0)))<1e-8,label+" · положение маркера на шкале Q²");
+  }
+  const vol=calc({qV:250});
+  check(vol.q===calc().q && vol.p===calc().p && vol.t<20 && !vol.timeOK && vol.speedOK &&
+    vol.both[0]===vol.both[1], "HP13 · при 250 см³ окно сжимается до единственного расхода");
+  check(!ill.pqPlot(calc({qV:50})).includes('data-band') && !calc({qV:5000}).inWindow &&
+    calc({qV:3000}).both.join()==="30,30", "HP13 · пустое окно и общая верхняя граница");
+  for(const [id,value] of [["qD",59],["qG",251],["qA",101],["qV",0],["qV",""],["qV",null],["qV","75abc"],["qV",5001]]){
+    const sample=calc({[id]:value});
+    check(!sample.ok && sample.id===id && !ill.pqPlot(sample) && !("q" in sample),"HP13 · снятие результата при "+id+" = "+String(value));
   }
 }
 
