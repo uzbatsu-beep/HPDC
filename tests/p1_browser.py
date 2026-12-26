@@ -219,6 +219,38 @@ with sync_playwright() as pw:
     check("M4B clear difference", rpt_clear)
     check("M6 clear state", chamber_clear)
     check("M16 current chamber volume", summary)
+
+    def sections(page, light):
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p1-m1", '[data-ill="HP02"]')
+        if page.evaluate("document.body.classList.contains('light')") != light:
+            page.locator("#themeBtn").click()
+        for part, codes in [(1, ["HP02"]), (2, ["HP12", "HP16", "HP18"]), (4, ["HP34", "HP35", "HP36"])]:
+            if part != 1:
+                page.locator(f'[data-part-btn="{part}"]').press("Enter")
+            for code in codes:
+                fig = page.locator(f'#main [data-ill="{code}"]')
+                buttons = fig.locator("[data-cut]")
+                assert buttons.count() >= 2
+                for index in range(buttons.count()):
+                    button = buttons.nth(index)
+                    button.press("Enter")
+                    assert button.evaluate("b=>b===document.activeElement && b.getAttribute('aria-pressed')==='true'")
+                    assert fig.locator(".iSummary strong").inner_text() == button.inner_text()
+                    assert fig.locator(".iView").evaluate("v=>v.scrollWidth<=v.clientWidth+1")
+                page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+                assert fig.locator(".iPrint .iPair").count() == buttons.count()
+                page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                assert fig.locator(".iPrint svg").count() == 0
+        page.locator('[data-part-btn="1"]').press("Enter")
+        assert page.locator('#main [data-ill="HP02"] [data-cut="1"]').get_attribute("aria-pressed") == "true"
+        assert not errors, errors
+
+    check("ILL-06 keyboard, sections, print", sections, 320, False)
+    check("ILL-06 keyboard, sections, print", sections, 1440, True)
+
+
     browser.close()
 
 if failures:
