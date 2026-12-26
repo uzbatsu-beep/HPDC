@@ -342,6 +342,24 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
     });
   }
 
+// ILL-07. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[1, ["Ограждение", "Движение", "Выброс"]], [4, ["8 % Si", "12,6 % Si", "17 % Si"]], [9, ["Откачка", "Отсечка"]], [10, ["Время", "Плато"]], [14, ["Разогрев", "Установившийся цикл"]], [24, ["A · Поры", "B · Спай", "C · Усадка", "D · Включение"]], [25, ["2 из 3", "Разные стороны", "За 3σ", "Серия", "Тренд"]], [27, ["GISS", "RheoMetal", "SEED", "Тиксо"]], [30, ["Защита", "Статус"]], [32, ["Рабочее", "Испытательное", "Разрушение"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-07 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-07 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-07 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-07 · ${n} · геометрия и пояснения`);
+    });
+  }
+check(ill.spcG([.2,2.4,.8,2.7]).join(',')==='2,4' && !ill.spcG([2.4,.8,-2.7]).length,'HP25 · три последние позиции, одна сторона');
+  check(ill.spcG([-2.4,.8,-2.7]).join(',')==='1,3' && !ill.spcG([2,.8,2.7]).length,'HP25 · нижняя граница и точное равенство');
+  const curves=ill.cycleProfile;
+  check(curves.v.actual[1][0]-curves.v.target[1][0]===5 && Math.abs(curves.v.actual[2][1]-curves.v.target[2][1]+.7)<1e-10 && curves.p.actual[3][1]-curves.p.target[3][1]===-6,'HP10 · независимые отклонения');
+  check(ill.cutFrame(32,2).includes('≥ 250') && ill.cutFrame(32,0).includes('≤ 20') && ill.printCut(32).includes('pdf#page=34'),'HP32 · границы и источник');
+  check(ill.cutFrame(24,0).includes('Учебные условные знаки') && ill.cutFrame(24,3).includes('Без оценки класса'),'HP24 · ограничение в поле рисунка');
+
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);

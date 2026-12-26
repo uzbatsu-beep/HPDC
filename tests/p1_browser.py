@@ -251,6 +251,38 @@ with sync_playwright() as pw:
     check("ILL-06 keyboard, sections, print", sections, 1440, True)
 
 
+
+    def graphs(page, light):
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p1-m1", '[data-ill="HP01"]')
+        if page.evaluate("document.body.classList.contains('light')") != light:
+            page.locator("#themeBtn").click()
+        for part, codes in [(1, ['HP01', 'HP04', 'HP09']), (2, ['HP10', 'HP14']), (3, ['HP24', 'HP25']), (4, ['HP27', 'HP30', 'HP32'])]:
+            if part != 1:
+                page.locator(f'[data-part-btn="{part}"]').press("Enter")
+            for code in codes:
+                fig = page.locator(f'#main [data-ill="{code}"]')
+                buttons = fig.locator("[data-cut]")
+                assert fig.locator(".iArt svg").count() >= 2
+                for index in range(buttons.count()):
+                    button = buttons.nth(index)
+                    button.press("Enter")
+                    assert button.evaluate("b=>b===document.activeElement && b.getAttribute('aria-pressed')==='true'")
+                    assert fig.locator(".iSummary strong").inner_text() == button.inner_text()
+                    assert fig.locator(".iView").evaluate("v=>v.scrollWidth<=v.clientWidth+1")
+                page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+                assert fig.locator(".iPrint .iPair").count() == max(1, buttons.count())
+                page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                assert fig.locator(".iPrint svg").count() == 0
+        page.locator('[data-part-btn="1"]').press("Enter")
+        assert page.locator('#main [data-ill="HP01"] [data-cut]:last-child').get_attribute("aria-pressed") == "true"
+        assert not errors, errors
+
+    check("ILL-07 keyboard, graphs, print", graphs, 320, False)
+    check("ILL-07 keyboard, graphs, print", graphs, 1440, True)
+
+
     browser.close()
 
 if failures:
