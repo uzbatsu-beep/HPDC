@@ -283,6 +283,38 @@ with sync_playwright() as pw:
     check("ILL-07 keyboard, graphs, print", graphs, 1440, True)
 
 
+
+    def examples(page, light):
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p1-m2", '[data-ill="HP03"]')
+        if page.evaluate("document.body.classList.contains('light')") != light:
+            page.locator("#themeBtn").click()
+        for part, codes in [(1, ['HP03', 'HP05', 'HP06']), (2, ['HP20', 'HP21']), (3, ['HP22', 'HP23']), (4, ['HP26', 'HP28', 'HP29', 'HP31', 'HP33'])]:
+            if part != 1:
+                page.locator(f'[data-part-btn="{part}"]').press("Enter")
+            for code in codes:
+                fig = page.locator(f'#main [data-ill="{code}"]')
+                buttons = fig.locator("[data-cut]")
+                assert fig.locator(".iArt svg").count() >= 2
+                for index in range(buttons.count()):
+                    button = buttons.nth(index)
+                    button.press("Enter")
+                    assert button.evaluate("b=>b===document.activeElement && b.getAttribute('aria-pressed')==='true'")
+                    assert fig.locator(".iSummary strong").inner_text() == button.inner_text()
+                    assert fig.locator(".iView").evaluate("v=>v.scrollWidth<=v.clientWidth+1")
+                page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+                assert fig.locator(".iPrint .iPair").count() == max(1, buttons.count())
+                page.evaluate("window.dispatchEvent(new Event('afterprint'))")
+                assert fig.locator(".iPrint svg").count() == 0
+        page.locator('[data-part-btn="1"]').press("Enter")
+        assert page.locator('#main [data-ill="HP03"] [data-cut]:last-child').get_attribute("aria-pressed") == "true"
+        assert not errors, errors
+
+    check("ILL-08 keyboard, examples, print", examples, 320, False)
+    check("ILL-08 keyboard, examples, print", examples, 1440, True)
+
+
     browser.close()
 
 if failures:

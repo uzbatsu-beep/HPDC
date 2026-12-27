@@ -360,6 +360,27 @@ check(ill.spcG([.2,2.4,.8,2.7]).join(',')==='2,4' && !ill.spcG([2.4,.8,-2.7]).le
   check(ill.cutFrame(32,2).includes('≥ 250') && ill.cutFrame(32,0).includes('≤ 20') && ill.printCut(32).includes('pdf#page=34'),'HP32 · границы и источник');
   check(ill.cutFrame(24,0).includes('Учебные условные знаки') && ill.cutFrame(24,3).includes('Без оценки класса'),'HP24 · ограничение в поле рисунка');
 
+// ILL-08. Проверка всех состояний, включая невидимые на экране при печати.
+  for(const [n,names] of [[3, ["Цикл", "Впрыск крупно"]], [5, ["Равновесная растворимость"]], [6, ["Ниже", "В окне", "Выше"]], [20, ["Галтель", "Бобышка", "Ребро", "Уклон и припуск"]], [21, ["Доза", "Первая фаза", "Переключение", "Вторая фаза", "Серия"]], [22, ["Гипотеза", "Серия"]], [23, ["Герметичность", "Внутренние дефекты", "Структура"]], [26, ["Вздутие", "Пластичность", "Шов"]], [28, ["Одинаковый габарит"]], [29, ["С предпрогревом", "Холодный старт"]], [31, ["Алюминиевая секция", "Полный биметалл"]], [33, ["Течь", "Шов", "Покрытие"]]]){
+    const paper=ill.printCut(n),seen=new Set(ids(paper));
+    check(seen.size===ids(paper).length && (paper.match(/class="iPair"/g)||[]).length===names.length,`ILL-08 · ${n} · печать`);
+    names.forEach((name,i)=>{
+      const s=ill.cutFrame(n,i);
+      check(s.includes(name) && paper.includes(name) && (s.match(/role="img"/g)||[]).length>=2,`ILL-08 · ${n} · ${name}`);
+      check(ids(s).every(id=>!seen.has(id)) && [...s.matchAll(/url\(#([^)]+)\)/g)].every(m=>ids(s).includes(m[1])),`ILL-08 · ${n} · локальные заливки`);
+      check(!/NaN|Infinity|undefined/.test(s+paper) && paper.includes('Проверка'),`ILL-08 · ${n} · геометрия и пояснения`);
+    });
+  }
+  check(ill.cutFrame(3,0).includes('32 с') && ill.cutFrame(3,1).includes('40 мс'),'HP03 · фрагмент входит в такт');
+  check(ill.cutFrame(5).includes('0,69 / 0,036 ≈ 19'),'HP05 · одна температура');
+  check(ill.cutFrame(20,1).includes('(D − d) / 2'),'HP20 · стенка бобышки');
+  for(const [i,tau] of [4,12].entries()){
+   const {entry,stable}=ill.warmSeries(25,230,tau),frame=ill.cutFrame(29,i);
+   check(frame.includes('Цикл '+entry) && frame.includes(stable<0?'Пока нет':'Цикл '+stable) && frame.includes('Нет допуска'),'HP29 · синхронизация с M12 · '+tau);
+  }
+  check(ill.printCut(33).includes('#p3-m19') && ill.printCut(29).includes('#p2-m12'),'HP33 и HP29 · переходы к урокам');
+  check(ill.cutFrame(31,1).includes('Вода ↔ Сталь'),'HP31 · граница воды');
+
 }
 
 console.log(`\nИтого: ${passes} ok, ${fails} FAIL`);
