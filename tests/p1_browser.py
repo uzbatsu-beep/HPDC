@@ -315,9 +315,19 @@ with sync_playwright() as pw:
     check("ILL-08 keyboard, examples, print", examples, 1440, True)
 
 
+    def illustrations(page, light):
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        open_route(page, "p1", '[data-ill="HP01"]')
+        source = Path(__file__).with_name("illustrations.mjs").read_text(encoding="utf-8")
+        function = source.replace("export default ", "", 1).strip()
+        assert page.evaluate("() => (" + function + ")(document)") == 36
+        assert not errors, errors
+
+    check("ILL-09 all modules, links, widgets and print", illustrations)
     browser.close()
 
 if failures:
     print("FAILURES:", failures)
     sys.exit(1)
-print("12/12 PASS")
+print("All browser checks passed")
