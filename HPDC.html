@@ -60,7 +60,7 @@ header{position:fixed;top:0;left:0;right:0;height:auto;z-index:70;display:flex;a
 .ptab .n{font:700 11px var(--mono);color:var(--acc);transition:.25s}
 .ptab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
 .ptab.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#0a0d12;border-color:transparent;box-shadow:0 4px 18px var(--glow)}
-.ptab.on .n{color:#0a0d12}
+.ptab.on .n{color:inherit;transition:none}
 .top-actions{display:flex;gap:8px;flex-shrink:0}
 .hbtn{border:1px solid var(--line);background:var(--s1);color:var(--body);border-radius:9px;padding:8px 13px;font:600 12px var(--txt);cursor:pointer;transition:.2s;display:flex;align-items:center;gap:7px}
 .hbtn:hover{border-color:var(--acc);color:var(--acc)}
@@ -426,6 +426,25 @@ body{background:#fff;color:#111}
 .fig .fB{fill:#c4d8f2}.fig .fC{fill:#cdeef5}.fig .fA{fill:#f3d3a1}.fig .fW{fill:#f3d3a1}.fig .fG{fill:#c7f0d9}.fig .fD{fill:#f7c8cf}.fig .fM{fill:#f5c8dd}.fig .fDim{fill:#d2d6de}
 }
 /* ILL-04. Прокрутка и масштаб ограничены самим рисунком. */
+/* GA-03. Минимальная ширина зависит от размера текста. Прокрутка остаётся в рисунке. */
+@media screen{
+ .iFrame.iNew.iCut .iView .iArt,
+ .iFrame.iNew.iProcess .iView .iArt,
+ .iFrame.iNew.iCalc .iView .iArt{min-width:calc(14.5rem * var(--iScale,1))}
+ .iFrame .iData{margin:8px 12px;border-block:1px solid var(--line2);font-size:1rem}
+ .iData summary{display:list-item;padding:11px 2px;min-height:44px;color:var(--ink);font-weight:700}
+ .iData summary::marker{color:var(--acc)}
+ .iData dl{margin:0 0 8px}
+ .iData dl>div{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:baseline;padding:7px 4px;border-top:1px solid var(--line)}
+ .iData dt,.iData dd{min-width:0;margin:0;overflow-wrap:anywhere}
+ .iData dd{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+}
+@media screen and (min-width:671px){
+ .iFrame.iNew.iCut .iView .iArt{min-width:calc(29.5rem * var(--iScale,1))}
+}
+@media screen and (min-width:611px){
+ .iFrame.iNew.iProcess .iView .iArt{min-width:calc(29.5rem * var(--iScale,1))}
+}
 .figwrap.iFrame{padding:0;min-width:0;background:var(--s1);font:400 1rem/1.5 var(--txt);color:var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 body.light .figwrap.iFrame{background:var(--s1)}
 .iFrame .iBar,.iFrame .iTools,.iFrame .playerTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -931,8 +950,9 @@ function warmSeries(start,target,tau){
  const stable=temps.findIndex((t,n)=>n>0&&inBand(target)&&inBand(t)&&Math.abs(t-target)<=5);
  return {temps,entry,stable};
 }
+function warmRuns(){return [warmSeries(25,230,4),warmSeries(25,230,12)]}
 function warmChart(){
- const runs=[warmSeries(25,230,4),warmSeries(25,230,12)];
+ const runs=warmRuns();
  const X=i=>61+20*i,Y=t=>268-t*.8;
  return svg(720,394,'Температура формы по циклам. Круги показывают вход в окно, ромб — достижение полосы ±5 °C в окне. Результатов контроля отливок нет.',()=>{
    let g=rect(X(0),Y(260),600,64,'wash')+txt(74,21,'°C','dim',17,1,'start');
@@ -1612,6 +1632,7 @@ function drawCut(frame,i){
  for(const b of frame.querySelectorAll('[data-cut]'))b.setAttribute('aria-pressed',String(+b.dataset.cut===i));
  frame.querySelector('.iArt').innerHTML=cutFrame(n,i,frame.cutModel);
  frame.querySelector('.iSummary').innerHTML=cutSummary(n,i);
+ updateReading(frame,i);
 }
 function mountCuts(main){
  for(const f of main.querySelectorAll('.iCut')){
@@ -2328,6 +2349,41 @@ cuts[33]={
 };
 
 for(const n of [3, 5, 6, 20, 21, 22, 23, 26, 28, 29, 31, 33])cuts[n].graph=true;
+// GA-03. Текстовые значения сохраняют единицы и выбранный вариант рисунка.
+function readingRows(n,i,model){
+ switch(n){
+ case 3:return [...phases8.map(([name,t])=>[name,asNum(t)+' с']),['Такт',asNum(phases8.reduce((sum,row)=>sum+row[1],0))+' с']];
+ case 4:return [['Выбранный состав',cuts[n].states[i][0]],['Эвтектика E','12,6 % Si · 577 °C'],['Чистый Al','660 °C']];
+ case 5:return [['Температура','660 °C'],['Жидкий Al','0,69 мл H₂ на 100 г Al'],['Твёрдый Al','0,036 мл H₂ на 100 г Al']];
+ case 6:return [['Доза',[630,680,730][i]+' °C'],['Учебный диапазон','650–710 °C']];
+ case 10:return [['Время','Условные единицы'],...['v','p'].flatMap(k=>['target','actual'].map(mode=>{
+   const name=(k==='v'?'Скорость':'Давление')+(mode==='target'?' · уставка':' · факт');
+   const trace=cycleProfile[k][mode],peak=Math.max(...trace.map(pair=>pair[1]));
+   return [name,asNum(peak)+(k==='v'?' м/с':' МПа')+' с отметки '+trace.find(pair=>pair[1]===peak)[0]];
+ }))];
+ case 14:return [['За цикл от металла','100 кДж'],['В контур',i?'80 кДж':'60 кДж'],['В среду','20 кДж'],['Изменение энергии',i?'0 кДж':'+20 кДж']];
+ case 15:return [['Окно','180–260 °C'],...warmRuns().map(({entry,stable},j)=>[j?'Холодный старт':'С предпрогревом','Вход на цикле '+entry+', ±5 °C '+(stable<0?'после 30-го цикла':'на цикле '+stable)])];
+ case 25:return sampleG[i].map((v,j)=>['Точка '+(j+1),asNum(v)+' σ']);
+ case 27:return slurryG.map(([name,a,b])=>[name,a+'–'+b+' % твёрдой фазы']);
+ case 29:return [['Старт','25 °C'],['Цель','230 °C'],['Окно','180–260 °C']];
+ case 32:return radG.map(row=>[row[0],['≤ ','','≥ '][i]+row[1+i]+' бар']);
+ default:return [];
+ }
+}
+function updateReading(frame,i){
+ const n=Number(frame.dataset.fig),rows=readingRows(n,i,frame.cutModel);
+ if(!rows.length)return;
+ let panel=frame.querySelector('.iData');
+ if(!panel){
+   panel=document.createElement('details');
+   panel.className='iData';
+   panel.innerHTML='<summary>Данные рисунка '+n+'</summary><dl></dl>';
+   frame.querySelector('.iView').after(panel);
+ }
+ // Обновляем только значения, чтобы сохранить раскрытие и фокус на заголовке.
+ panel.querySelector('dl').innerHTML=rows.map(([key,value])=>
+   '<div><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
+}
 function block(b){
  const n=b.n,k=code(n),local=k+'-'+(++instance),active=n===reference;
  const scene=scenes[n],name=scene?scene.title:captions[n],cap=esc(b.cap);
@@ -2362,7 +2418,7 @@ function redraw(){
  drawing.setAttribute('aria-describedby',desc.id);
  const width=+drawing.getAttribute('width');
  const target=Math.max(14,.875*parseFloat(getComputedStyle(document.documentElement).fontSize||'16'));
- const fit=w;
+ const fit=Math.max(w,Math.ceil(17*target));
  art.style.width=Math.round(fit*zoom)+'px';
  viewport.style.maxHeight=zoom===1?'none':'75vh';
  const minSize=Math.ceil(target*width/fit*10)/10;
@@ -2465,6 +2521,7 @@ function printed(){
 }
 let initialized=false;
 function mount(main){
+ for(const f of main.querySelectorAll('.iFrame'))updateReading(f,0);
  mountCuts(main);
  if(!initialized){
    initialized=true;
