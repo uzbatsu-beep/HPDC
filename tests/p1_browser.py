@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from navigation import check_navigation
 
 html = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "HPDC.html"
 failures = []
@@ -325,6 +326,7 @@ with sync_playwright() as pw:
         assert not errors, errors
 
     check("ILL-09 all modules, links, widgets and print", illustrations)
+    check("GA-01/02/08 responsive navigation", lambda page, _: check_navigation(page, html))
     browser.close()
 
 if failures:

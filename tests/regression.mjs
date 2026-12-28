@@ -186,7 +186,8 @@ near('shotsim: конец заполнения, %', 30 + Math.min(55, Math.max(1
   ok(gSet.size === GLOSSARY.length && enSet.size === GLOSSARY_EN.length, 'глоссарий: нет дубликатов терминов (RU и EN)');
   ok(html.includes('.fig .fG{fill:#c7f0d9}') && html.includes('.fig .fD{fill:#f7c8cf}') && html.includes(':root,body,body[data-part]{--bg:#fff'), 'печать: CSS-переменные и пастельные заливки fG/fD/fM/fDim заданы в @media print');
   ok(!main.slice(0, main.indexOf('const PARTS=')).includes('10–60 мс'), 'Рис. 6: диапазон заполнения согласован с текстом (нет 10–60 мс)');
-  ok(main.includes('function goGlossary(') && main.includes('else if(Tw>260)') && main.includes('const cls=perf>100?"b-warn"') && main.includes('окно процесса') && html.includes('.parts.overflows{'), 'пакет A: goGlossary, предупреждения warmsim/oee, окно процесса pq2 и маска .parts.overflows');
+  ok(main.includes('function goGlossary(') && main.includes('else if(Tw>260)') && main.includes('const cls=perf>100?"b-warn"') && main.includes('окно процесса'), 'пакет A: goGlossary, предупреждения warmsim/oee, окно процесса pq2');
+  ok(!html.includes('.parts.overflows{') && html.includes('.parts{grid-template-columns:repeat(2,minmax(0,1fr))') && html.includes('handbookNav.select(pid)'), 'GA-01: доступ ко всем частям без маски');
 }
 // Пакет B + D (аудит P1/P3): инженерные блоки, R1/R2/R4, многословный поиск, linkTerms, aggregator 10, трекер CONTROL
 {
