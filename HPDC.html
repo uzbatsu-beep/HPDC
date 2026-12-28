@@ -186,13 +186,25 @@ svg.fig{width:100%;height:auto;display:block}
 .fig .tD{fill:var(--dim)}.fig .tI{fill:var(--ink);font-weight:700}.fig .tInv{fill:#0a0d12;font-weight:700}.fig .tA{fill:var(--acc);font-weight:700}
 .fig .tG{fill:var(--ok)}.fig .tW{fill:var(--warn)}.fig .tB{fill:var(--bad)}.fig .tC{fill:var(--cyan)}.fig .tM{fill:var(--magenta)}
 .fig .ts{font-size:9.5px}.fig .tb{font-size:12.5px;font-weight:700}
-.fig .ln{stroke:var(--line2);stroke-width:1.2;fill:none}
-.fig .ac{stroke:var(--acc);stroke-width:2.4;fill:none}.fig .gd{stroke:var(--ok);stroke-width:2.2;fill:none}
-.fig .wn{stroke:var(--warn);stroke-width:2.2;fill:none}.fig .bd{stroke:var(--bad);stroke-width:2.2;fill:none}
-.fig .cy{stroke:var(--cyan);stroke-width:2.4;fill:none}.fig .mg{stroke:var(--magenta);stroke-width:2.4;fill:none}
-.fig .bl{stroke:var(--blue);stroke-width:2.2;fill:none}.fig .vi{stroke:var(--violet);stroke-width:2.2;fill:none}
-.fig .lm{stroke:var(--lime);stroke-width:2.2;fill:none}
-.fig .sL{stroke:var(--line2);stroke-width:1}
+.fig .ln{stroke:var(--line2);fill:none}
+.fig .ac{stroke:var(--acc);fill:none}.fig .gd{stroke:var(--ok);fill:none}
+.fig .wn{stroke:var(--warn);fill:none}.fig .bd{stroke:var(--bad);fill:none}
+.fig .cy{stroke:var(--cyan);fill:none}.fig .mg{stroke:var(--magenta);fill:none}
+.fig .bl{stroke:var(--blue);fill:none}.fig .vi{stroke:var(--violet);fill:none}
+.fig .lm{stroke:var(--lime);fill:none}
+.fig .sL{stroke:var(--dim)}
+/* GA-06. Явная толщина SVG имеет приоритет над толщиной по умолчанию. */
+.fig .ln:not([stroke-width]){stroke-width:1.2}
+.fig .ac:not([stroke-width]),
+.fig .cy:not([stroke-width]),
+.fig .mg:not([stroke-width]){stroke-width:2.4}
+.fig .gd:not([stroke-width]),
+.fig .wn:not([stroke-width]),
+.fig .bd:not([stroke-width]),
+.fig .bl:not([stroke-width]),
+.fig .vi:not([stroke-width]),
+.fig .lm:not([stroke-width]){stroke-width:2.2}
+.fig .sL:not([stroke-width]){stroke-width:1}
 .fig .fS{fill:var(--s3)}.fig .fS2{fill:var(--s2)}.fig .fA{fill:var(--acc)}.fig .fG{fill:var(--ok)}.fig .fW{fill:var(--warn)}
 .fig .fD{fill:var(--bad)}.fig .fI{fill:var(--info)}.fig .fC{fill:var(--cyan)}.fig .fM{fill:var(--magenta)}.fig .fB{fill:var(--blue)}.fig .fV{fill:var(--violet)}
 .fig .fN{fill:none}.fig .fDim{fill:var(--dim)}
@@ -240,7 +252,8 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .w-list{list-style:none;display:grid;gap:6px}
 .ra-spot{cursor:pointer}
 .ra-spot circle{transition:stroke .18s,stroke-width .18s}
-.ra-spot:hover circle,.ra-spot.on circle{stroke:var(--ink);stroke-width:2.4}
+.ra-spot:hover circle,.ra-spot.on circle{stroke:var(--ink)}
+.ra-spot:hover circle:not([stroke-width]),.ra-spot.on circle:not([stroke-width]){stroke-width:2.4}
 .ra-card{display:grid;gap:9px}
 .ra-sec{background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .ra-sec .dl{font:700 9.5px var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
@@ -419,7 +432,7 @@ body{background:#fff;color:#111}
 .blk p,.m-lead,.cover .lead,td,.colcard li,.rules li,.w-txt,.drow p,.gterm dd{color:#222!important}
 .stat b,.w-out .v,.formula .fx,.m-num,.eyebrow,.figcap b{color:#b35400!important}
 .rv{opacity:1;transform:none}
-.fig .tD,.fig .tI{fill:#333}.fig .ln{stroke:#888}.fig .fS,.fig .fS2{fill:#eee}
+.fig .tD,.fig .tI{fill:#333}.fig .sL{stroke:#555}.fig .ln{stroke:#888}.fig .fS,.fig .fS2{fill:#eee}
 .fig .tA{fill:#9a5a00}.fig .tG{fill:#0e7c46}.fig .tW{fill:#96600a}.fig .tB{fill:#c22736}.fig .tC{fill:#0075ad}.fig .tM{fill:#c2255c}
 .fig .ac{stroke:#9a5a00}.fig .gd{stroke:#0e7c46}.fig .wn{stroke:#96600a}.fig .bd{stroke:#c22736}.fig .cy{stroke:#0075ad}.fig .mg{stroke:#c2255c}.fig .bl{stroke:#2456c8}.fig .vi{stroke:#6d28d9}.fig .lm{stroke:#4d7c0f}
 .fig .tInv{fill:#111!important}
@@ -760,7 +773,7 @@ const xref=(p,a,label)=>`<a href="#p${p}-${a}" data-go="${p}|${a}" style="color:
 const S=(w,h,b)=>`<svg class="fig" viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
 const T=(x,y,s,c="tD",a="start")=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`;
 const L=(x1,y1,x2,y2,c="ln",d="")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"${d?` stroke-dasharray="${d}"`:""}/>`;
-const RC=(x,y,w,h,c="fS",extra="",rx=4)=>{if(extra==="sL"){c+=" sL";extra="";}return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"${extra?" "+extra:""}/>`;};
+const RC=(x,y,w,h,c="fS",extra="",rx=4)=>{return`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"${extra?" "+extra:""}/>`;};
 const PP=(d,c="ac",w=2.4,dash="")=>`<path d="${d}" class="${c}" fill="none" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:""}/>`;
 const CC=(x,y,r,c="fA",extra="")=>{if(extra==="sL"){c+=" sL";extra="";}return`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"${extra?" "+extra:""}/>`;};
 const ARR=(x,y,c="fA")=>`<path d="M${x},${y} l-9,-4.5 v9 z" class="${c}"/>`;
@@ -7228,10 +7241,10 @@ const yT=t=>170-(Math.max(20,Math.min(90,t))-20)/70*134;
 const gapW=Math.max(4,Math.min(34,Math.round(dEff*0.72))),xAl=232+gapW,xFull=606,shW=Math.round(sh*4.6),xEnd=xFull-shW;
 const t1=87.5,t2=Math.max(32,t1-dT),tTip=Math.max(26,t2-13);
 const gapCls=dEff>16?"fD":dEff>6?"fW":"fG",dtCls=dT>4?"tB":dT>1.5?"tW":"tG";
-let s=RC(50,34,100,138,"fB","opacity='.20' sL",4)+RC(150,34,82,138,"fS","opacity='.85' sL",2);
-s+=RC(232,34,gapW,138,gapCls,"opacity='.55'",1)+RC(xAl,34,xEnd-xAl,138,"fS2","sL",2);
+let s=RC(50,34,100,138,"fB sL","fill-opacity='.20'",4)+RC(150,34,82,138,"fS sL","fill-opacity='.85'",2);
+s+=RC(232,34,gapW,138,gapCls,"opacity='.55'",1)+RC(xAl,34,xEnd-xAl,138,"fS2 sL","",2);
 if(shW>1)s+=`<rect x="${xEnd}" y="34" width="${shW}" height="138" rx="2" class="fD" opacity=".16" stroke="var(--bad)" stroke-dasharray="4 3"/>`+T(xEnd+shW/2,108,"недолив","tB ts","middle");
-s+=RC(606,34,98,138,"fC","opacity='.12' sL",4);
+s+=RC(606,34,98,138,"fC sL","fill-opacity='.12'",4);
 s+=T(100,22,"Вода 90 °C","tC ts","middle")+T(191,22,"Сталь CORREX","tI ts","middle")+T((xAl+xEnd)/2,22,"Рубашка и ребро АК12М2","tI ts","middle")+T(655,22,"Воздух 20 °C","tD ts","middle");
 s+=L(44,34,44,172,"ln")+T(40,39,"90°","tD ts","end")+T(40,106,"55°","tD ts","end")+T(40,173,"20°","tD ts","end");
 const path=`M54,${yT(90).toFixed(1)} L150,${yT(90).toFixed(1)} L232,${yT(t1).toFixed(1)} L${xAl},${yT(t2).toFixed(1)} L${xEnd},${yT(tTip).toFixed(1)} L696,${yT(20).toFixed(1)}`;
@@ -7292,13 +7305,13 @@ SPOTS.forEach(sp=>{const b=document.createElement("button");b.type="button";b.cl
 function render(){
 const sel=+sv("raSpot",1);
 $$("[data-ra]",btnBox).forEach(b=>b.classList.toggle("on",+b.dataset.ra===sel));
-let s=RC(64,46,212,44,"fS2","sL",8)+RC(64,280,212,44,"fS2","sL",8);
-s+=RC(42,54,36,28,"fS","sL",3)+T(60,44,"CORREX","tD ts","middle");
-s+=RC(254,54,28,28,"fS","sL",2)+L(268,54,268,82,"ac","3 2")+T(268,44,"O-ring / G1\"","tD ts","middle");
+let s=RC(64,46,212,44,"fS2 sL","",8)+RC(64,280,212,44,"fS2 sL","",8);
+s+=RC(42,54,36,28,"fS sL","",3)+T(60,44,"CORREX","tD ts","middle");
+s+=RC(254,54,28,28,"fS sL","",2)+L(268,54,268,82,"ac","3 2")+T(268,44,"O-ring / G1\"","tD ts","middle");
 s+=RC(80,60,174,16,"fB","opacity='.28'",3)+RC(80,294,174,16,"fB","opacity='.28'",3);
-s+=RC(144,86,52,198,"fS2","sL",4)+RC(154,76,32,218,"fS","sL",2)+RC(161,76,18,218,"fB","opacity='.32'",2);
-[106,138,170,202,234].forEach(y=>{s+=RC(70,y,74,20,"fS","opacity='.7' sL",4)+RC(196,y,74,20,"fS","opacity='.7' sL",4);});
-s+=RC(148,324,44,16,"fC","opacity='.35' sL",4)+T(170,360,"Донный узел EPDM (Alum)","tD ts","middle");
+s+=RC(144,86,52,198,"fS2 sL","",4)+RC(154,76,32,218,"fS sL","",2)+RC(161,76,18,218,"fB","opacity='.32'",2);
+[106,138,170,202,234].forEach(y=>{s+=RC(70,y,74,20,"fS sL","fill-opacity='.7'",4)+RC(196,y,74,20,"fS sL","fill-opacity='.7'",4);});
+s+=RC(148,324,44,16,"fC sL","fill-opacity='.35'",4)+T(170,360,"Донный узел EPDM (Alum)","tD ts","middle");
 s+=T(170,22,"Секция радиатора · зоны контроля МЛД → ОТК","tI ts","middle");
 SPOTS.forEach(sp=>{
 const on=sp.n===sel;
