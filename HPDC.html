@@ -56,8 +56,8 @@ header{position:fixed;top:0;left:0;right:0;height:auto;z-index:70;display:flex;a
 .brand b i{font-style:normal;color:var(--acc);transition:color .5s}
 .brand small{display:block;font:600 9px var(--mono);color:var(--dim);letter-spacing:1.5px;text-transform:uppercase}
 .parts{display:flex;gap:6px;margin:0 auto;max-width:100%}
-.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:.25s}
-.ptab .n{font:700 11px var(--mono);color:var(--acc);transition:.25s}
+.ptab{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--s1);color:var(--dim);border-radius:999px;padding:7px 14px;font:600 12.5px var(--txt);cursor:pointer;white-space:nowrap;transition:transform .25s,border-color .25s,box-shadow .25s}
+.ptab .n{font:700 11px var(--mono);color:var(--acc)}
 .ptab:hover{color:var(--ink);border-color:var(--line2);transform:translateY(-1px)}
 .ptab.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#0a0d12;border-color:transparent;box-shadow:0 4px 18px var(--glow)}
 .ptab.on .n{color:inherit;transition:none}
@@ -284,7 +284,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .tzone:hover{border-color:var(--acc)}
 .tzone.sel{box-shadow:0 0 0 2px var(--acc)}
 .dsearch{max-width:230px;margin-left:auto}
-.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
 .dcard{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:13px;padding:15px 16px;transition:.2s;animation:pop .35s ease backwards}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .dcard:hover{border-color:var(--line2);transform:translateY(-2px)}
@@ -295,7 +295,7 @@ input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;bac
 .drow .dl{font:700 9px var(--mono);letter-spacing:1.4px;text-transform:uppercase;color:var(--dim)}
 .drow p{font-size:12px;line-height:1.5;margin-top:2px}
 .empty{padding:26px;text-align:center;color:var(--dim);font-size:13px;border:1px dashed var(--line2);border-radius:12px}
-.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:14px}
 .gterm{background:rgba(10,13,18,.5);border:1px solid var(--line);border-radius:11px;padding:12px 14px;animation:pop .3s ease backwards}
 .gterm dt{font:700 13px var(--txt);color:var(--acc)}
 .gterm .gen{font:600 11px var(--mono);color:var(--dim);margin-top:2px}
@@ -363,7 +363,9 @@ body.toc-open .scrim{opacity:1;pointer-events:auto}
 .cover .wm{font-size:130px;top:-20px}
 .stats{grid-template-columns:1fr 1fr}
 .w-grid.cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
-.module{padding:22px 16px}
+.module{padding:22px 16px;min-width:0;overflow-wrap:anywhere}
+.dcard .top{flex-wrap:wrap}
+.dcard .gbadge{max-width:100%}
 .pager{grid-template-columns:1fr}
 .pager .next{text-align:left}
 .dsearch{max-width:none;margin-left:0;width:100%}
@@ -428,10 +430,15 @@ header,aside,.scrim,#searchModal,.bg,.upbtn,.pager,.ctas,.w-actions,.tabs,.dfilt
 body{background:#fff;color:#111}
 .shell{display:block;padding:0;max-width:none}
 .module,.cover,.widget,.figwrap,.tbl-wrap,.formula,.callout,.colcard,.rules,.step,.w-out,.w-panel,.dcard,.gterm{background:#fff!important;border-color:#bbb!important;color:#111!important;box-shadow:none!important;break-inside:avoid}
+/* A multi-page module may split. Keep its heading with the lead and preserve figure groups. */
+.module{break-inside:auto}
+.m-head{break-inside:avoid;break-after:avoid}
 .cover h1,.m-head h2,h3.sub,.w-head h3,.colcard h3,.dcard h4,.gterm dt,.kv .val,td:first-child,.step h3{color:#000!important}
 .blk p,.m-lead,.cover .lead,td,.colcard li,.rules li,.w-txt,.drow p,.gterm dd{color:#222!important}
 .stat b,.w-out .v,.formula .fx,.m-num,.eyebrow,.figcap b{color:#b35400!important}
-.rv{opacity:1;transform:none}
+.rv{opacity:1;transform:none;transition:none}
+.dcard,.gterm{animation:none;transition:none}
+.curve-anim{animation:none;stroke-dasharray:none;stroke-dashoffset:0}
 .fig .tD,.fig .tI{fill:#333}.fig .sL{stroke:#555}.fig .ln{stroke:#888}.fig .fS,.fig .fS2{fill:#eee}
 .fig .tA{fill:#9a5a00}.fig .tG{fill:#0e7c46}.fig .tW{fill:#96600a}.fig .tB{fill:#c22736}.fig .tC{fill:#0075ad}.fig .tM{fill:#c2255c}
 .fig .ac{stroke:#9a5a00}.fig .gd{stroke:#0e7c46}.fig .wn{stroke:#96600a}.fig .bd{stroke:#c22736}.fig .cy{stroke:#0075ad}.fig .mg{stroke:#c2255c}.fig .bl{stroke:#2456c8}.fig .vi{stroke:#6d28d9}.fig .lm{stroke:#4d7c0f}
