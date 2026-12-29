@@ -3,6 +3,7 @@ import argparse
 import base64
 import hashlib
 import json
+import subprocess
 import tempfile
 import time
 import traceback
@@ -132,6 +133,7 @@ def verify(browser, name, html, spec, sources, theme):
     errors, issues, ratios, sizes, ids = [], [], [], [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     panels = checked = 0
+    pdf_pages = []
 
     def screen(width, stage):
         settle(page)
@@ -173,15 +175,40 @@ def verify(browser, name, html, spec, sources, theme):
                     page.evaluate("window.dispatchEvent(new Event('beforeprint'))")
                     page.emulate_media(media="print")
                     assert not page.locator("header").is_visible()
-                    assert page.evaluate("""() => [...document.querySelectorAll('#main .iFrame')].every(f =>
-                        f.offsetHeight && f.querySelector('.figcap')?.offsetHeight)"""), part
+                    animated = page.evaluate("""() => [...document.querySelectorAll('#main .dcard, #main .gterm, #main .rv')]
+                        .filter(el => getComputedStyle(el).animationName !== 'none' ||
+                            getComputedStyle(el).opacity !== '1').length""")
+                    if animated:
+                        issues.append((part, "hidden or animated in print", animated))
+                    missing = page.evaluate("""() => [...document.querySelectorAll('#main .iFrame')]
+                        .filter(f => {
+                            const paired = f.matches('.iCut.has-print');
+                            const caption = f.querySelector(paired ? '.iPrintCaption' : '.figcap');
+                            const title = f.querySelector(paired ? '.iPrintTitle' : '.iBar strong');
+                            return !f.offsetHeight || !title?.getClientRects().length ||
+                                !caption?.offsetHeight || !caption.textContent.trim() ||
+                                ![...f.querySelectorAll('svg.ill')].some(svg => svg.getBoundingClientRect().height);
+                        }).map(f => f.dataset.ill)""")
+                    if missing:
+                        issues.append((part, "print", missing))
+                    if browser.browser_type.name == "chromium" and theme == "dark":
+                        pdf = page.pdf(format="A4", print_background=True)
+                        raw = subprocess.run(["pdftotext", "-layout", "-", "-"], input=pdf,
+                                             stdout=subprocess.PIPE, check=True).stdout
+                        pages = raw.decode().removesuffix("\f").split("\f")
+                        pdf_pages.append(len(pages))
+                        for i, text in enumerate(pages, 1):
+                            if not text.strip():
+                                issues.append((part, "blank PDF page", i))
                     page.emulate_media(media="screen")
                     page.evaluate("window.dispatchEvent(new Event('afterprint'))")
                     assert not page.locator("#main .iPrint svg, #main .has-print").count()
         page.set_viewport_size({"width": 360, "height": 800})
-        controls(page)
         print("GA", name, theme, "direct", checked, "figures", len(ids), "data", panels,
-              "min px", min(sizes), "min contrast", min(ratios), "issues", len(issues), issues[:8], flush=True)
+              "PDF", pdf_pages, "min px", min(sizes), "min contrast", min(ratios), "issues", len(issues), issues[:8], flush=True)
+        if browser.browser_type.name == "chromium" and theme == "dark":
+            assert len(pdf_pages) == 4
+        controls(page)
         assert len(set(ids)) == len(ids) == spec["figures"] and panels == spec["data"], (ids, panels)
         assert checked == 32 and not issues and not errors, (issues[:8], errors[:5])
     finally:

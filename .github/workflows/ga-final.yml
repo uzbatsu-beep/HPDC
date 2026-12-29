@@ -29,5 +29,8 @@ jobs:
           py="$RUNNER_TEMP/ga/bin/python"
           "$py" -m pip install 'playwright==1.62.0'
           "$py" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Install PDF text extractor
+        if: matrix.engine == 'chromium'
+        run: command -v pdftotext || sudo apt-get install -y poppler-utils
       - name: Check pinned handbooks
         run: '"$RUNNER_TEMP/ga/bin/python" -u tests/ga/verify.py ${{ matrix.engine }}'
