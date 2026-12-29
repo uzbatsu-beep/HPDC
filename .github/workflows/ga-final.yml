@@ -1,0 +1,33 @@
+name: GA handbooks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/ga/**'
+      - '.github/workflows/ga-final.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  handbooks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ga"
+          py="$RUNNER_TEMP/ga/bin/python"
+          "$py" -m pip install 'playwright==1.62.0'
+          "$py" -m playwright install --with-deps ${{ matrix.engine }}
+      - name: Check pinned handbooks
+        run: '"$RUNNER_TEMP/ga/bin/python" -u tests/ga/verify.py ${{ matrix.engine }}'
