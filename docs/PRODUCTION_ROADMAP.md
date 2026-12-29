@@ -1,10 +1,26 @@
 # Производство · план разработки пяти пособий
 
-28 декабря 2026 года · Контуры и толщина линий GA-05 и GA-06
+29 декабря 2026 года · Итоговая проверка GA-01–GA-08
 
 **Проверены 97 из 97 рисунков.** В каждом пособии есть поимённый реестр с адресами модулей, соседними виджетами и страницами печатных версий. Изменения ILL-08 и ILL-09 вошли в основные ветки всех пяти пособий.
 
-**Следующая задача — GA-07 в Melting.** Проверить пустое поле КПД, связь ошибки с полем и восстановление результатов в M3. Затем провести итоговую проверку GA во всех пяти пособиях.
+## GA-01–GA-08 · итоговая проверка веток PR
+
+В Chromium и Firefox проверены 640 прямых переходов. В пяти пособиях устранено кратковременное снижение контраста при смене вкладки. В четырёх исправлены сетки каталога и словаря при ширине 320 px. В HPDC и Powder-Coating устранены страницы с одной рамкой. Все пять пособий проверены при печати до завершения экранной анимации.
+
+**[Сводный отчёт и ограничения](qa/GA-final.md)** · [GitHub Actions](https://github.com/uzbatsu-beep/HPDC/actions/runs/52531648927) · [Проверенные версии HTML](../tests/ga/books.json)
+
+| Пособие | GA-01, 02, 08 | GA-03, 04 | GA-05, 06 | GA-07 | Итог |
+| --- | --- | --- | --- | --- | --- |
+| HPDC | [#13](https://github.com/uzbatsu-beep/HPDC/pull/13) | [#14](https://github.com/uzbatsu-beep/HPDC/pull/14) | [#15](https://github.com/uzbatsu-beep/HPDC/pull/15) | — | [#16](https://github.com/uzbatsu-beep/HPDC/pull/16) |
+| Powder-Coating | [#10](https://github.com/uzbatsu-beep/Powder-Coating/pull/10) | [#11](https://github.com/uzbatsu-beep/Powder-Coating/pull/11) | [#12](https://github.com/uzbatsu-beep/Powder-Coating/pull/12) | — | [#13](https://github.com/uzbatsu-beep/Powder-Coating/pull/13) |
+| Packing | [#9](https://github.com/uzbatsu-beep/Packing/pull/9) | [#10](https://github.com/uzbatsu-beep/Packing/pull/10) | [#11](https://github.com/uzbatsu-beep/Packing/pull/11) | — | [#12](https://github.com/uzbatsu-beep/Packing/pull/12) |
+| MetalWork | [#10](https://github.com/uzbatsu-beep/MetalWork/pull/10) | [#11](https://github.com/uzbatsu-beep/MetalWork/pull/11) | [#12](https://github.com/uzbatsu-beep/MetalWork/pull/12) | — | [#13](https://github.com/uzbatsu-beep/MetalWork/pull/13) |
+| Melting | [#11](https://github.com/uzbatsu-beep/Melting/pull/11) | [#12](https://github.com/uzbatsu-beep/Melting/pull/12) | [#13](https://github.com/uzbatsu-beep/Melting/pull/13) | [#14](https://github.com/uzbatsu-beep/Melting/pull/14) | [#15](https://github.com/uzbatsu-beep/Melting/pull/15) |
+
+GA-07 относится к Melting. Из карточки печи в M3 данные передаются в M4. При пустом КПД остаются пять прочерков, от сообщения к полю ведёт программная связь. После ввода 55 % возвращаются все результаты. [Сценарий и снимки](https://github.com/uzbatsu-beep/Melting/blob/04eed1cb7b1baa08fdcae35edc491941ea822412/docs/qa/GA-07.md).
+
+**Следующий шаг** — решение о слиянии. Ветки в каждой строке продолжают друг друга слева направо. Проверка относится к последней версии каждой строки. Физический сенсорный экран и печать на бумаге в автоматизированную проверку не входили.
 
 ## GA-05 и GA-06 · результаты в ветках PR
 
