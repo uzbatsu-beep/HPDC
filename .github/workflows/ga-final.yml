@@ -18,19 +18,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, firefox]
+        book: [HPDC, Powder-Coating, MetalWork, Packing, Melting]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install browser
+      - name: Install browsers
+        id: browsers
         run: |
           python3 -m venv "$RUNNER_TEMP/ga"
           py="$RUNNER_TEMP/ga/bin/python"
           "$py" -m pip install 'playwright==1.62.0'
-          "$py" -m playwright install --with-deps ${{ matrix.engine }}
+          "$py" -m playwright install --with-deps --only-shell chromium firefox
       - name: Install PDF text extractor
-        if: matrix.engine == 'chromium'
         run: command -v pdftotext || sudo apt-get install -y poppler-utils
-      - name: Check pinned handbooks
-        run: '"$RUNNER_TEMP/ga/bin/python" -u tests/ga/verify.py ${{ matrix.engine }}'
+      - name: Chromium and A4 PDFs
+        run: '"$RUNNER_TEMP/ga/bin/python" -u tests/ga/verify.py chromium --book "${{ matrix.book }}"'
+      - name: Firefox
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
+        run: '"$RUNNER_TEMP/ga/bin/python" -u tests/ga/verify.py firefox --book "${{ matrix.book }}"'
