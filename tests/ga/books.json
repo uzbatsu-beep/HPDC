@@ -1,0 +1,67 @@
+{
+  "HPDC": {
+    "commit": "98e7fb069f88bbae67af2cf52b781e2a630c983d",
+    "path": "HPDC.html",
+    "blob": "c5aa8ef4d6299d03eb8ef3aa4c353371b2953c49",
+    "modules": [
+      "m2",
+      "m12",
+      "m19",
+      "m25"
+    ],
+    "figures": 36,
+    "data": 11
+  },
+  "Powder-Coating": {
+    "commit": "abcd9cb5378aa4e37bef363c30d318005eda9bc6",
+    "path": "PowderCoating.html",
+    "blob": "b425a6ca1ffc3369efd22586bda95fadf004c4cd",
+    "modules": [
+      "m2",
+      "m8",
+      "m16",
+      "m21"
+    ],
+    "figures": 17,
+    "data": 5
+  },
+  "Packing": {
+    "commit": "cb916a4483fdbea5e2359f4807e4f3d60225b142",
+    "path": "Packing.html",
+    "blob": "6a1da1b43a643644dd1c261b4b270abca82cea5c",
+    "modules": [
+      "m2",
+      "m8",
+      "m10",
+      "m16"
+    ],
+    "figures": 10,
+    "data": 2
+  },
+  "MetalWork": {
+    "commit": "409ac039942bd6ff03d384b5322c0b35721d268d",
+    "path": "MechRad.html",
+    "blob": "00306828599ad69f42e7b72f7406f62d51d11fb7",
+    "modules": [
+      "m2",
+      "m5",
+      "m10",
+      "m15"
+    ],
+    "figures": 18,
+    "data": 3
+  },
+  "Melting": {
+    "commit": "808344afc31100a2eb5b5c6ffa47b702a666dec1",
+    "path": "MetalMelting.html",
+    "blob": "5554233196c264d012fa5ea7abb72efa7b5839eb",
+    "modules": [
+      "m3",
+      "m7",
+      "m11",
+      "m15"
+    ],
+    "figures": 16,
+    "data": 6
+  }
+}
